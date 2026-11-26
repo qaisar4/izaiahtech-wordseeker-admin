@@ -1,0 +1,1 @@
+# izaiahtech-wordseeker-admin
