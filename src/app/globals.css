@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f7f3ec;
+  --foreground: #1b2437;
+}
+
+@theme inline {
+  --color-paper: #f7f3ec;
+  --color-ink: #1b2437;
+  --color-muted: #6e675f;
+  --color-line: #e6e0d6;
+  --color-gold: #a7843f;
+  --color-gold-soft: #e8d7b0;
+  --color-card: #ffffff;
+  --font-sans: var(--font-source-sans), "Source Sans 3", sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-urdu: var(--font-nastaliq), "Noto Nastaliq Urdu", serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}

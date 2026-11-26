@@ -1,0 +1,85 @@
+"use client";
+
+import Link from "next/link";
+
+import { useContent } from "@/lib/content-store";
+import { activityTypeLabel } from "@/types/content";
+import { PageHeader, PrimaryLink, StatusBadge, StorageNote } from "@/components/ui";
+
+export default function OverviewPage() {
+  const { activities, questions, loaded } = useContent();
+  const publishedActivities = activities.filter((activity) => activity.is_active).length;
+  const publishedQuestions = questions.filter((question) => question.is_active).length;
+  const recent = [...activities]
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .slice(0, 5);
+
+  return (
+    <div className="mx-auto max-w-5xl">
+      <PageHeader
+        kicker="Library"
+        title="Overview"
+        description="Activities, questions, options, and publish status for the Word Seeker lessons."
+        action={<PrimaryLink href="/activities/new">New activity</PrimaryLink>}
+      />
+      <StorageNote />
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Stat label="Activities" value={loaded ? activities.length : "–"} />
+        <Stat label="Published activities" value={loaded ? publishedActivities : "–"} />
+        <Stat label="Questions" value={loaded ? `${publishedQuestions}/${questions.length}` : "–"} hint="published / total" />
+      </div>
+
+      <section className="mt-10">
+        <h2 className="font-serif text-2xl text-ink">Recent activities</h2>
+        {!loaded ? <p className="mt-4 text-muted">Loading library…</p> : null}
+        {loaded && recent.length === 0 ? (
+          <p className="mt-4 rounded-2xl border border-dashed border-line px-4 py-8 text-sm text-muted">
+            No activities yet. Create the first lesson to add English and Urdu questions.
+          </p>
+        ) : null}
+        {loaded && recent.length > 0 ? (
+          <ul className="mt-4 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+            {recent.map((activity) => (
+              <li key={activity.id}>
+                <Link
+                  href={`/activities/${activity.id}`}
+                  className="flex items-center justify-between gap-4 px-4 py-4 hover:bg-paper"
+                >
+                  <span>
+                    <span className="text-xs font-semibold tracking-wide text-gold uppercase">
+                      {activityTypeLabel(activity.type)}
+                    </span>
+                    <span className="mt-1 block font-semibold text-ink">{activity.title_en}</span>
+                    <span dir="rtl" lang="ur" className="mt-1 block font-urdu text-muted">
+                      {activity.title_ur}
+                    </span>
+                  </span>
+                  <StatusBadge active={activity.is_active} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </section>
+    </div>
+  );
+}
+
+function Stat({
+  label,
+  value,
+  hint,
+}: {
+  label: string;
+  value: number | string;
+  hint?: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-line bg-white px-5 py-4">
+      <p className="text-sm text-muted">{label}</p>
+      <p className="mt-2 font-serif text-4xl text-ink">{value}</p>
+      {hint ? <p className="mt-1 text-xs tracking-wide text-muted uppercase">{hint}</p> : null}
+    </div>
+  );
+}
