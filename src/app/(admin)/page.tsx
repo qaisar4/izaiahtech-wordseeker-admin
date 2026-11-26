@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 import { useContent } from "@/lib/content-store";
-import { activityTypeLabel } from "@/types/content";
+import { ACTIVITY_TYPES, activityTypeLabel } from "@/types/content";
 import { PageHeader, PrimaryLink, StatusBadge, StorageNote } from "@/components/ui";
 
 export default function OverviewPage() {
@@ -19,7 +19,7 @@ export default function OverviewPage() {
       <PageHeader
         kicker="Library"
         title="Overview"
-        description="Activities, questions, options, and publish status for the Word Seeker lessons."
+        description="Author the lessons Home, Read & Reflect, True or False, Who Is This, and Scripture Challenges use."
         action={<PrimaryLink href="/activities/new">New activity</PrimaryLink>}
       />
       <StorageNote />
@@ -28,6 +28,13 @@ export default function OverviewPage() {
         <Stat label="Activities" value={loaded ? activities.length : "–"} />
         <Stat label="Published activities" value={loaded ? publishedActivities : "–"} />
         <Stat label="Questions" value={loaded ? `${publishedQuestions}/${questions.length}` : "–"} hint="published / total" />
+      </div>
+
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {ACTIVITY_TYPES.map((type) => {
+          const count = activities.filter((activity) => activity.type === type.value).length;
+          return <Stat key={type.value} label={type.label} value={loaded ? count : "–"} hint="activities" />;
+        })}
       </div>
 
       <section className="mt-10">

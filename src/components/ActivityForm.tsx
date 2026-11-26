@@ -7,8 +7,10 @@ import { useRouter } from "next/navigation";
 import { deleteActivity, saveActivity } from "@/lib/content-store";
 import { translateToUrdu } from "@/lib/translate";
 import {
+  ACTIVITY_NOTES,
   ACTIVITY_TYPES,
   activityTypeLabel,
+  difficultyLabel,
   type Activity,
   type ActivityType,
   type Question,
@@ -148,6 +150,7 @@ export function ActivityForm({
             ))}
           </select>
         </Field>
+        <p className="rounded-2xl bg-paper px-4 py-3 text-sm text-muted">{ACTIVITY_NOTES[draft.type]}</p>
 
         <TranslateBar busy={translating} error={translateError} onTranslate={translateEnglish} />
 
@@ -230,11 +233,16 @@ export function ActivityForm({
 
       {activity ? (
         <section className="mt-10">
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 className="font-serif text-2xl text-ink">Questions</h2>
+          <div className="mb-4 flex items-start justify-between gap-3">
+            <div>
+              <h2 className="font-serif text-2xl text-ink">Questions</h2>
+              <p className="mt-1 text-sm text-muted">
+                A correct answer earns the question&apos;s XP. The app totals that into the results screen.
+              </p>
+            </div>
             <Link
               href={`/activities/${activity.id}/questions/new`}
-              className="text-sm font-semibold text-ink underline"
+              className="shrink-0 text-sm font-semibold text-ink underline"
             >
               Add question
             </Link>
@@ -255,6 +263,9 @@ export function ActivityForm({
                       <span className="block font-semibold text-ink">{question.question_text_en}</span>
                       <span dir="rtl" lang="ur" className="mt-1 block font-urdu text-muted">
                         {question.question_text_ur}
+                      </span>
+                      <span className="mt-2 block text-xs tracking-wide text-muted uppercase">
+                        {question.bible_reference} · {difficultyLabel(question.difficulty)} · {question.xp_value} XP
                       </span>
                     </span>
                     <StatusBadge active={question.is_active} />

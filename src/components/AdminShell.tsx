@@ -9,6 +9,7 @@ import { logout } from "@/app/actions/auth";
 const links = [
   { href: "/", label: "Overview" },
   { href: "/activities", label: "Activities" },
+  { href: "/results", label: "Results" },
 ];
 
 function isCurrent(pathname: string, href: string) {

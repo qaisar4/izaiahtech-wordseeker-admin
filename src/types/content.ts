@@ -41,9 +41,12 @@ export type Question = {
   difficulty: Difficulty;
   question_text_en: string;
   question_text_ur: string;
+  passage_en: string;
+  passage_ur: string;
   bible_reference: string;
   explanation_en: string;
   explanation_ur: string;
+  xp_value: number;
   is_active: boolean;
   created_at: string;
 };
@@ -72,10 +75,21 @@ export function difficultyLabel(difficulty: Difficulty) {
   );
 }
 
-export function isQuizType(type: ActivityType) {
-  return (
-    type === "scripture_challenge" ||
-    type === "true_false" ||
-    type === "who_is_this"
-  );
-}
+export const XP_BY_DIFFICULTY: Record<Difficulty, number> = {
+  easy: 10,
+  medium: 15,
+  hard: 20,
+};
+
+export const ACTIVITY_NOTES: Record<ActivityType, string> = {
+  learn:
+    "A learning activity. Each question needs a prompt, answer options, one correct answer, and the XP a correct answer earns.",
+  scripture_challenge:
+    "A Scripture challenge. After the last question the app shows score, correct answers, total questions, and XP earned.",
+  read_reflect:
+    "Learners read the passage, then answer a reflective question. Add the verse in English and Urdu, a prompt, options, and one best answer.",
+  true_false:
+    "Each question is a statement. The app shows True and False. Mark which one is correct, and set the XP.",
+  who_is_this:
+    "Write a clue about a Bible character. Options are names. Mark the correct person.",
+};

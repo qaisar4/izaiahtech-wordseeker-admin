@@ -2,9 +2,19 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 
-import type { Activity, ContentState, Question, QuestionOption } from "@/types/content";
+import {
+  XP_BY_DIFFICULTY,
+  type Activity,
+  type ContentState,
+  type Difficulty,
+  type Question,
+  type QuestionOption,
+} from "@/types/content";
+
+import { seedContent } from "./seed";
 
 const STORAGE_KEY = "wordseeker-admin-content-v1";
+const SEED_FLAG = "wordseeker-admin-seeded-v1";
 
 const emptyContent: ContentState = {
   activities: [],
@@ -27,6 +37,49 @@ function notify() {
   }
 }
 
+function isDifficulty(value: string): value is Difficulty {
+  return value === "easy" || value === "medium" || value === "hard";
+}
+
+function normalizeQuestion(question: Question): Question {
+  const difficulty = isDifficulty(question.difficulty) ? question.difficulty : "easy";
+  const xp = question.xp_value;
+  return {
+    ...question,
+    difficulty,
+    passage_en: question.passage_en ?? "",
+    passage_ur: question.passage_ur ?? "",
+    xp_value: typeof xp === "number" && Number.isFinite(xp) ? Math.max(0, Math.round(xp)) : XP_BY_DIFFICULTY[difficulty],
+  };
+}
+
+function normalizeContent(content: ContentState): ContentState {
+  return {
+    activities: content.activities,
+    questions: content.questions.map(normalizeQuestion),
+    options: content.options,
+  };
+}
+
+function mergeMissingSeed(content: ContentState): ContentState {
+  const ids = new Set(content.activities.map((activity) => activity.id));
+  const missing = seedContent.activities.filter((activity) => !ids.has(activity.id));
+  if (missing.length === 0) {
+    return content;
+  }
+  const missingIds = new Set(missing.map((activity) => activity.id));
+  const questions = seedContent.questions.filter((item) => missingIds.has(item.activity_id));
+  const questionIds = new Set(questions.map((item) => item.id));
+  return {
+    activities: [...missing, ...content.activities],
+    questions: [...questions, ...content.questions],
+    options: [
+      ...seedContent.options.filter((item) => questionIds.has(item.question_id)),
+      ...content.options,
+    ],
+  };
+}
+
 function readContent(): ContentState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -35,11 +88,11 @@ function readContent(): ContentState {
     }
 
     const parsed = JSON.parse(raw) as Partial<ContentState>;
-    return {
+    return normalizeContent({
       activities: Array.isArray(parsed.activities) ? parsed.activities : [],
       questions: Array.isArray(parsed.questions) ? parsed.questions : [],
       options: Array.isArray(parsed.options) ? parsed.options : [],
-    };
+    });
   } catch {
     return emptyContent;
   }
@@ -50,7 +103,14 @@ function loadLibrary() {
     return;
   }
 
-  library = { loaded: true, content: readContent() };
+  let content = readContent();
+  if (!localStorage.getItem(SEED_FLAG)) {
+    content = mergeMissingSeed(content);
+    localStorage.setItem(SEED_FLAG, "1");
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(content));
+  }
+
+  library = { loaded: true, content };
   notify();
 }
 
