@@ -237,7 +237,7 @@ export function ActivityForm({
             <div>
               <h2 className="font-serif text-2xl text-ink">Questions</h2>
               <p className="mt-1 text-sm text-muted">
-                A correct answer earns the question&apos;s XP. The app totals that into the results screen.
+                A correct answer earns the question&apos;s badges. The app totals that into the results screen.
               </p>
             </div>
             <Link
@@ -265,7 +265,7 @@ export function ActivityForm({
                         {question.question_text_ur}
                       </span>
                       <span className="mt-2 block text-xs tracking-wide text-muted uppercase">
-                        {question.bible_reference} · {difficultyLabel(question.difficulty)} · {question.xp_value} XP
+                        {question.bible_reference} · {difficultyLabel(question.difficulty)} · {question.xp_value} badges
                       </span>
                     </span>
                     <StatusBadge active={question.is_active} />

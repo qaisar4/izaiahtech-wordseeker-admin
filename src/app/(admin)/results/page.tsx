@@ -26,7 +26,7 @@ export default function ResultsPage() {
       <PageHeader
         kicker="After an activity"
         title="Results"
-        description="When a learner finishes, the app shows the score, correct answers, total questions, and XP earned. Score is the percent correct. XP is the sum of each correct question."
+        description="When a learner finishes, the app shows the score, correct answers, total questions, and badges earned. Score is the percent correct. Badges are the sum of each correct question."
       />
       <StorageNote />
 
@@ -43,7 +43,7 @@ export default function ResultsPage() {
               <tr>
                 <th className="px-4 py-3 font-semibold">Activity</th>
                 <th className="px-4 py-3 font-semibold">Questions</th>
-                <th className="px-4 py-3 font-semibold">Perfect XP</th>
+                <th className="px-4 py-3 font-semibold">Perfect badges</th>
                 <th className="px-4 py-3 font-semibold">Status</th>
               </tr>
             </thead>

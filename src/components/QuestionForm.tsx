@@ -132,7 +132,7 @@ function validate(draft: Draft, type: ActivityType) {
     errors.push("English and Urdu explanations are required. Learners see them after they answer.");
   }
   if (!Number.isInteger(draft.xp_value) || draft.xp_value < 0) {
-    errors.push("XP must be a whole number, zero or more.");
+    errors.push("Badges must be a whole number, zero or more.");
   }
   if (type === "true_false" && draft.options.length !== 2) {
     errors.push("True or False needs exactly two options.");
@@ -397,7 +397,7 @@ export function QuestionForm({
               className={inputClassName}
             />
           </Field>
-          <Field label="XP for a correct answer">
+          <Field label="Badges for a correct answer">
             <input
               type="number"
               min={0}
