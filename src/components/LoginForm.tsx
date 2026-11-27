@@ -1,11 +1,12 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 
-import { login, type LoginState } from "@/app/actions/auth";
+import { login, type AuthState } from "@/app/actions/auth";
 import { inputClassName } from "@/components/ui";
 
-const initialState: LoginState = { error: "" };
+const initialState: AuthState = { error: "", notice: "" };
 
 export function LoginForm() {
   const [state, formAction, pending] = useActionState(login, initialState);
@@ -15,7 +16,7 @@ export function LoginForm() {
       <p className="text-xs font-semibold tracking-[0.18em] text-gold uppercase">Admin</p>
       <h2 className="mt-2 font-serif text-4xl text-ink">Sign in</h2>
       <p className="mt-3 text-sm leading-6 text-muted">
-        Only the admin account can enter. There is no signup for this panel.
+        Use the email and password saved in Supabase. Admin and editor accounts can enter.
       </p>
 
       <div className="mt-8 space-y-4">
@@ -46,6 +47,11 @@ export function LoginForm() {
           {state.error}
         </p>
       ) : null}
+      {state.notice ? (
+        <p className="mt-4 rounded-xl border border-gold-soft bg-gold-soft/40 px-3 py-2 text-sm text-ink">
+          {state.notice}
+        </p>
+      ) : null}
 
       <button
         type="submit"
@@ -54,6 +60,12 @@ export function LoginForm() {
       >
         {pending ? "Signing in…" : "Sign in"}
       </button>
+      <p className="mt-5 text-sm text-muted">
+        Need another staff account?{" "}
+        <Link href="/signup" className="font-semibold text-ink underline">
+          Create one
+        </Link>
+      </p>
     </form>
   );
 }

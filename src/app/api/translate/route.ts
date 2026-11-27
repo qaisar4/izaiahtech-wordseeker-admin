@@ -1,13 +1,14 @@
-import { cookies } from "next/headers";
-
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
+import { resolveStaffRole } from "@/lib/staff";
+import { createClient } from "@/lib/supabase/server";
 
 const MAX_TEXTS = 20;
 const MAX_LENGTH = 450;
 
 export async function POST(request: Request) {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  if (!verifySessionToken(token)) {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  const role = await resolveStaffRole(supabase, data.user);
+  if (!role) {
     return Response.json({ error: "Sign in required." }, { status: 401 });
   }
 

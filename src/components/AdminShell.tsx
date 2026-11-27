@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { logout } from "@/app/actions/auth";
+import { roleLabel, type StaffRole } from "@/lib/staff";
 
 const links = [
   { href: "/", label: "Overview" },
@@ -19,7 +20,15 @@ function isCurrent(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function AdminShell({ children }: { children: ReactNode }) {
+export function AdminShell({
+  children,
+  email,
+  role,
+}: {
+  children: ReactNode;
+  email?: string;
+  role?: StaffRole | null;
+}) {
   const pathname = usePathname();
 
   return (
@@ -49,6 +58,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
           })}
         </nav>
         <form action={logout} className="mt-auto px-4 py-4">
+          {email ? (
+            <p className="mb-3 px-1 text-sm text-white/70">
+              <span className="block truncate">{email}</span>
+              {role ? <span className="mt-1 block text-xs tracking-wide text-gold-soft uppercase">{roleLabel(role)}</span> : null}
+            </p>
+          ) : null}
           <button
             type="submit"
             className="w-full rounded-xl border border-white/15 px-3 py-2.5 text-left text-sm font-semibold text-white/80 transition hover:bg-white/10 hover:text-white"

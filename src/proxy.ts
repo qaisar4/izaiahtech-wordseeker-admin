@@ -1,22 +1,61 @@
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
 
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
+import { resolveStaffRole } from "@/lib/staff";
 
-export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const isLogin = pathname === "/login";
-  const valid = verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value);
+export async function proxy(request: NextRequest) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  let response = NextResponse.next({ request });
 
-  if (!isLogin && !valid) {
-    return NextResponse.redirect(new URL("/login", request.url));
+  function redirectTo(pathname: string) {
+    const redirected = NextResponse.redirect(new URL(pathname, request.url));
+    response.cookies.getAll().forEach((cookie) => {
+      redirected.cookies.set(cookie);
+    });
+    return redirected;
   }
 
-  if (isLogin && valid) {
-    return NextResponse.redirect(new URL("/", request.url));
+  if (!url || !key) {
+    if (request.nextUrl.pathname !== "/login") {
+      return redirectTo("/login");
+    }
+    return response;
   }
 
-  return NextResponse.next();
+  const supabase = createServerClient(url, key, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value }) => {
+          request.cookies.set(name, value);
+        });
+        response = NextResponse.next({ request });
+        cookiesToSet.forEach(({ name, value, options }) => {
+          response.cookies.set(name, value, options);
+        });
+      },
+    },
+  });
+
+  const { data } = await supabase.auth.getUser();
+  const role = await resolveStaffRole(supabase, data.user);
+  const pathname = request.nextUrl.pathname;
+
+  const isPublic =
+    pathname === "/login" || pathname === "/signup" || pathname.startsWith("/auth/callback");
+
+  if (!role && !isPublic) {
+    return redirectTo("/login");
+  }
+
+  if (role && pathname === "/login") {
+    return redirectTo("/");
+  }
+
+  return response;
 }
 
 export const config = {
