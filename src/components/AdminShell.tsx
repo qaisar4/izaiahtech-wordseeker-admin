@@ -9,7 +9,9 @@ import { roleLabel, type StaffRole } from "@/lib/staff";
 
 const links = [
   { href: "/", label: "Overview" },
+  { href: "/bible", label: "Bible" },
   { href: "/activities", label: "Activities" },
+  { href: "/challenges", label: "Challenges" },
   { href: "/results", label: "Results" },
 ];
 

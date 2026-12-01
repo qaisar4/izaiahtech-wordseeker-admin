@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 
 import { ActivityForm } from "@/components/ActivityForm";
 import { useContent } from "@/lib/content-store";
+import { activitySection } from "@/types/content";
 
 export default function EditActivityPage() {
   const params = useParams<{ id: string }>();
@@ -27,9 +28,12 @@ export default function EditActivityPage() {
     );
   }
 
+  const section = activitySection(activity.type);
+
   return (
     <ActivityForm
       activity={activity}
+      section={section}
       questions={questions.filter((question) => question.activity_id === activity.id)}
     />
   );

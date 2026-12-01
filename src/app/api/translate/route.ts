@@ -1,5 +1,6 @@
 import { resolveStaffRole } from "@/lib/staff";
 import { createClient } from "@/lib/supabase/server";
+import { preferYasu, protectJesusNames } from "@/lib/yasu";
 
 const MAX_TEXTS = 20;
 const MAX_LENGTH = 450;
@@ -31,7 +32,7 @@ export async function POST(request: Request) {
 }
 
 async function translateLine(text: string) {
-  const source = text.trim();
+  const source = protectJesusNames(text.trim());
   if (!source) {
     return "";
   }
@@ -55,5 +56,5 @@ async function translateLine(text: string) {
     throw new Error("Translation failed");
   }
 
-  return translated;
+  return preferYasu(translated);
 }

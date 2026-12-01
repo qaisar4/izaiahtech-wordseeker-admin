@@ -7,8 +7,10 @@ import { ACTIVITY_TYPES, activityTypeLabel } from "@/types/content";
 import { PageHeader, PrimaryLink, StatusBadge, StorageNote } from "@/components/ui";
 
 export default function OverviewPage() {
-  const { activities, questions, loaded } = useContent();
-  const publishedActivities = activities.filter((activity) => activity.is_active).length;
+  const { activities, questions, verses, loaded } = useContent();
+  const learning = activities.filter((activity) => activity.type !== "scripture_challenge");
+  const challenges = activities.filter((activity) => activity.type === "scripture_challenge");
+  const publishedVerses = verses.filter((verse) => verse.is_active).length;
   const publishedQuestions = questions.filter((question) => question.is_active).length;
   const recent = [...activities]
     .sort((a, b) => b.created_at.localeCompare(a.created_at))
@@ -19,14 +21,15 @@ export default function OverviewPage() {
       <PageHeader
         kicker="Library"
         title="Overview"
-        description="Author the lessons Home, Read & Reflect, True or False, Who Is This, and Scripture Challenges use."
-        action={<PrimaryLink href="/activities/new">New activity</PrimaryLink>}
+        description="Author the daily Bible verse, the activities on Home, and the Scripture challenges."
+        action={<PrimaryLink href="/bible/new">New verse</PrimaryLink>}
       />
       <StorageNote />
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Stat label="Activities" value={loaded ? activities.length : "–"} />
-        <Stat label="Published activities" value={loaded ? publishedActivities : "–"} />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Stat label="Daily verses" value={loaded ? `${publishedVerses}/${verses.length}` : "–"} hint="published / total" />
+        <Stat label="Activities" value={loaded ? learning.length : "–"} hint="Home and Activities" />
+        <Stat label="Challenges" value={loaded ? challenges.length : "–"} hint="Challenges tab" />
         <Stat label="Questions" value={loaded ? `${publishedQuestions}/${questions.length}` : "–"} hint="published / total" />
       </div>
 

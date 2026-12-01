@@ -8,11 +8,14 @@ import { deleteActivity, saveActivity } from "@/lib/content-store";
 import { translateToUrdu } from "@/lib/translate";
 import {
   ACTIVITY_NOTES,
-  ACTIVITY_TYPES,
+  CHALLENGE_ACTIVITY_TYPES,
+  LEARNING_ACTIVITY_TYPES,
+  activitySection,
   activityTypeLabel,
   difficultyLabel,
   type Activity,
   type ActivityType,
+  type ContentSection,
   type Question,
 } from "@/types/content";
 import {
@@ -61,12 +64,20 @@ function validate(draft: Draft) {
 export function ActivityForm({
   activity,
   questions = [],
+  section,
 }: {
   activity?: Activity;
   questions?: Question[];
+  section?: ContentSection;
 }) {
+  const resolvedSection = section ?? (activity ? activitySection(activity.type) : "activities");
+  const challenge = resolvedSection === "challenges";
+  const listHref = challenge ? "/challenges" : "/activities";
+  const typeOptions = challenge ? CHALLENGE_ACTIVITY_TYPES : LEARNING_ACTIVITY_TYPES;
   const router = useRouter();
-  const [draft, setDraft] = useState<Draft>(activity ?? emptyActivity);
+  const [draft, setDraft] = useState<Draft>(
+    activity ?? { ...emptyActivity, type: challenge ? "scripture_challenge" : "learn" },
+  );
   const [errors, setErrors] = useState<string[]>([]);
   const [translating, setTranslating] = useState(false);
   const [translateError, setTranslateError] = useState("");
@@ -124,14 +135,20 @@ export function ActivityForm({
       return;
     }
     deleteActivity(activity.id);
-    router.push("/activities");
+    router.push(listHref);
   }
 
   return (
     <form onSubmit={onSubmit} className="mx-auto max-w-4xl">
       <PageHeader
-        kicker={activity ? activityTypeLabel(draft.type) : "New activity"}
-        title={activity ? draft.title_en || "Edit activity" : "New activity"}
+        kicker={activity ? activityTypeLabel(draft.type) : challenge ? "New challenge" : "New activity"}
+        title={
+          activity
+            ? draft.title_en || (challenge ? "Edit challenge" : "Edit activity")
+            : challenge
+              ? "New challenge"
+              : "New activity"
+        }
         description="English and Urdu are stored as separate fields."
       />
       <FormErrors errors={errors} />
@@ -143,7 +160,7 @@ export function ActivityForm({
             onChange={(event) => update("type", event.target.value as ActivityType)}
             className={inputClassName}
           >
-            {ACTIVITY_TYPES.map((type) => (
+            {typeOptions.map((type) => (
               <option key={type.value} value={type.value}>
                 {type.label}
               </option>
@@ -215,9 +232,9 @@ export function ActivityForm({
           type="submit"
           className="inline-flex h-11 items-center rounded-full bg-ink px-5 text-sm font-semibold text-white"
         >
-          Save activity
+          {challenge ? "Save challenge" : "Save activity"}
         </button>
-        <Link href="/activities" className="text-sm font-semibold text-muted">
+        <Link href={listHref} className="text-sm font-semibold text-muted">
           Cancel
         </Link>
         {activity ? (
@@ -226,7 +243,7 @@ export function ActivityForm({
             onClick={onDelete}
             className="ml-auto text-sm font-semibold text-[#7a3e2e]"
           >
-            Delete activity
+            {challenge ? "Delete challenge" : "Delete activity"}
           </button>
         ) : null}
       </div>

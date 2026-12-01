@@ -1,4 +1,4 @@
-import type { Activity, ContentState, Question, QuestionOption } from "@/types/content";
+import type { Activity, ContentState, DailyVerse, Question, QuestionOption } from "@/types/content";
 
 const CREATED = "2026-11-26T12:00:00.000Z";
 
@@ -111,9 +111,9 @@ const activities: Activity[] = [
     "scripture-challenge-jesus",
     "scripture_challenge",
     "Teachings of Jesus",
-    "عیسیٰ کی تعلیمات",
+    "یسوع کی تعلیمات",
     "A short challenge on the teachings of Jesus.",
-    "عیسیٰ کی تعلیمات پر ایک مختصر چیلنج۔",
+    "یسوع کی تعلیمات پر ایک مختصر چیلنج۔",
   ),
 ];
 
@@ -189,10 +189,10 @@ const questions: Question[] = [
     "medium",
     15,
     "Paul was already an apostle when he first met Jesus on the road to Damascus.",
-    "دمشق کے راستے پر عیسیٰ سے پہلی ملاقات کے وقت پولس پہلے ہی رسول تھا۔",
+    "دمشق کے راستے پر یسوع سے پہلی ملاقات کے وقت پولس پہلے ہی رسول تھا۔",
     "Acts 9:1-6",
     "On that road Paul was still opposed to the church. His meeting with Jesus came before his apostolic work.",
-    "اس راستے پر پولس ابھی کلیسیا کا مخالف تھا۔ عیسیٰ سے ملاقات اُس کے رسولی کام سے پہلے ہوئی۔",
+    "اس راستے پر پولس ابھی کلیسیا کا مخالف تھا۔ یسوع سے ملاقات اُس کے رسولی کام سے پہلے ہوئی۔",
   ),
   question(
     "who-noah",
@@ -225,10 +225,10 @@ const questions: Question[] = [
     "medium",
     15,
     "He was a tax collector. When Jesus called him, he left his booth and followed.",
-    "وہ محصول لینے والا تھا۔ جب عیسیٰ نے اُسے بلایا تو وہ اپنی چوکی چھوڑ کر پیچھے ہو لیا۔",
+    "وہ محصول لینے والا تھا۔ جب یسوع نے اُسے بلایا تو وہ اپنی چوکی چھوڑ کر پیچھے ہو لیا۔",
     "Matthew 9:9",
     "Matthew's Gospel says that the tax collector Matthew rose and followed Jesus.",
-    "متی کی انجیل کہتی ہے کہ محصول لینے والا متی اٹھ کر عیسیٰ کے پیچھے ہو لیا۔",
+    "متی کی انجیل کہتی ہے کہ محصول لینے والا متی اٹھ کر یسوع کے پیچھے ہو لیا۔",
   ),
   question(
     "who-mary",
@@ -249,7 +249,7 @@ const questions: Question[] = [
     "easy",
     10,
     "In the Sermon on the Mount, which blessing does Jesus speak first?",
-    "کوہ پر کے وعظ میں عیسیٰ سب سے پہلے کون سی برکت بیان کرتا ہے؟",
+    "کوہ پر کے وعظ میں یسوع سب سے پہلے کون سی برکت بیان کرتا ہے؟",
     "Matthew 5:3",
     "Matthew 5 opens the Beatitudes with the poor in spirit.",
     "متی ۵ کی برکتیں روح کے مسکینوں سے شروع ہوتی ہیں۔",
@@ -261,10 +261,10 @@ const questions: Question[] = [
     "medium",
     15,
     "Jesus said to love the Lord with all your heart, soul, and mind. What did he place with that commandment?",
-    "عیسیٰ نے کہا کہ خداوند سے اپنے سارے دل، جان اور عقل سے محبت کرو۔ اُس نے اس حکم کے ساتھ کیا رکھا؟",
+    "یسوع نے کہا کہ خداوند سے اپنے سارے دل، جان اور عقل سے محبت کرو۔ اُس نے اس حکم کے ساتھ کیا رکھا؟",
     "Matthew 22:37-39",
     "Jesus joined love of neighbor to love of God, and said that the Law and the Prophets hang on these.",
-    "عیسیٰ نے خدا سے محبت کے ساتھ پڑوسی سے محبت کو جوڑا، اور کہا کہ شریعت اور انبیا کا مدار انہی پر ہے۔",
+    "یسوع نے خدا سے محبت کے ساتھ پڑوسی سے محبت کو جوڑا، اور کہا کہ شریعت اور انبیا کا مدار انہی پر ہے۔",
   ),
   question(
     "sc-way",
@@ -273,10 +273,10 @@ const questions: Question[] = [
     "medium",
     15,
     'Jesus says, "I am the way, and the truth, and the _____."',
-    'عیسیٰ کہتا ہے: "میں راہ اور حق اور _____ ہوں۔"',
+    'یسوع کہتا ہے: "میں راہ اور حق اور _____ ہوں۔"',
     "John 14:6",
     "Jesus tells his disciples that he is the way, the truth, and the life.",
-    "عیسیٰ اپنے شاگردوں سے کہتا ہے کہ وہ راہ، حق اور زندگی ہے۔",
+    "یسوع اپنے شاگردوں سے کہتا ہے کہ وہ راہ، حق اور زندگی ہے۔",
   ),
 ];
 
@@ -340,8 +340,95 @@ const options: QuestionOption[] = [
   option("sc-way", "c", "temple", "ہیکل"),
 ];
 
+function localDate(daysAgo: number) {
+  const date = new Date();
+  date.setHours(12, 0, 0, 0);
+  date.setDate(date.getDate() - daysAgo);
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+function verse(
+  id: string,
+  daysAgo: number,
+  referenceEn: string,
+  referenceUr: string,
+  verseEn: string,
+  verseUr: string,
+  explanationEn: string,
+  explanationUr: string,
+): DailyVerse {
+  return {
+    id,
+    verse_date: localDate(daysAgo),
+    reference_en: referenceEn,
+    reference_ur: referenceUr,
+    verse_en: verseEn,
+    verse_ur: verseUr,
+    explanation_en: explanationEn,
+    explanation_ur: explanationUr,
+    is_active: true,
+    created_at: CREATED,
+  };
+}
+
+const verses: DailyVerse[] = [
+  verse(
+    "verse-psalm-23-1",
+    0,
+    "Psalm 23:1",
+    "زبور ۲۳:۱",
+    "The Lord is my shepherd; I shall not want.",
+    "خداوند میرا چرواہا ہے، مجھے کمی نہ ہوگی۔",
+    "A shepherd stays with the flock, leads it, and sees that it is fed. The psalm uses that picture for God. With God as shepherd, the writer is not left without what he needs.",
+    "چرواہا گلے کے ساتھ رہتا ہے، اسے لے کر چلتا ہے، اور اس کا خیال رکھتا ہے۔ یہ زبور خدا کے لیے یہی تصویر استعمال کرتی ہے۔ جب خدا چرواہا ہے تو لکھنے والا اس چیز سے محروم نہیں رہتا جس کی اسے ضرورت ہے۔",
+  ),
+  verse(
+    "verse-proverbs-3",
+    1,
+    "Proverbs 3:5-6",
+    "امثال ۳:۵-۶",
+    "Trust in the Lord with all your heart, and do not lean on your own understanding. In all your ways acknowledge him, and he will make straight your paths.",
+    "خداوند پر اپنے سارے دل سے بھروسا رکھ، اور اپنی سمجھ پر سہارا نہ لے۔ اپنی سب راہوں میں اس کو پہچان، اور وہ تیری راہیں سیدھی کرے گا۔",
+    "The proverb asks for trust that includes the whole person, and for a habit of turning to God when choosing a way. The promise is guidance, not a map of every step in advance.",
+    "یہ کہاوت پورے انسان کا بھروسا مانگتی ہے، اور یہ عادت کہ راہ چنتے وقت خدا کی طرف رجوع کیا جائے۔ وعدہ رہنمائی کا ہے، پہلے سے ہر قدم کا نقشہ نہیں۔",
+  ),
+  verse(
+    "verse-isaiah-41",
+    2,
+    "Isaiah 41:10",
+    "یسعیاہ ۴۱:۱۰",
+    "Fear not, for I am with you; be not dismayed, for I am your God. I will strengthen you, I will help you, I will uphold you with my righteous right hand.",
+    "ڈر مت، کیونکہ میں تیرے ساتھ ہوں۔ گھبرا مت، کیونکہ میں تیرا خدا ہوں۔ میں تجھے مضبوط کروں گا، میں تیری مدد کروں گا، میں اپنی راستباز داہنی ہاتھ سے تجھے سنبھالوں گا۔",
+    "The comfort is not that trouble disappears. It is that God stays, strengthens, and holds his people.",
+    "تسلی یہ نہیں کہ مشکل ختم ہو جاتی ہے۔ تسلی یہ ہے کہ خدا ساتھ رہتا ہے، مضبوط کرتا ہے، اور اپنے لوگوں کو سنبھالے رکھتا ہے۔",
+  ),
+  verse(
+    "verse-john-14",
+    3,
+    "John 14:6",
+    "یوحنا ۱۴:۶",
+    'Jesus said, "I am the way, and the truth, and the life. No one comes to the Father except through me."',
+    'یسوع نے کہا، "میں راہ اور حق اور زندگی ہوں۔ کوئی باپ کے پاس نہیں آتا سوائے میرے وسیلے سے۔"',
+    "Jesus does not point to a path beside himself. He says he is the way to the Father.",
+    "یسوع اپنے ساتھ کسی اور راہ کی طرف اشارہ نہیں کرتا۔ وہ کہتا ہے کہ وہ خود باپ تک پہنچنے کی راہ ہے۔",
+  ),
+  verse(
+    "verse-philippians-4",
+    4,
+    "Philippians 4:6-7",
+    "فلپیوں ۴:۶-۷",
+    "Do not be anxious about anything, but in everything by prayer and supplication with thanksgiving let your requests be made known to God. And the peace of God, which surpasses all understanding, will guard your hearts and your minds in Christ Jesus.",
+    "کسی بات کی فکر نہ کرو، بلکہ ہر بات میں دعا اور التجا کے ساتھ شکرگزاری کرتے ہوئے اپنی درخواستیں خدا کے سامنے رکھو۔ اور خدا کی سلامتی، جو ہر سمجھ سے بڑھ کر ہے، تمہارے دلوں اور تمہارے خیالوں کو مسیح یسوع میں محفوظ رکھے گی۔",
+    "Anxiety is met by bringing the matter to God, with thanks as well as asking. The peace promised is God's own, and it guards the heart.",
+    "فکر کا جواب یہ ہے کہ بات خدا کے سامنے لائی جائے، مانگنے کے ساتھ شکر بھی۔ جس سلامتی کا وعدہ ہے وہ خدا کی اپنی ہے، اور وہ دل کی حفاظت کرتی ہے۔",
+  ),
+];
+
 export const seedContent: ContentState = {
   activities,
   questions,
   options,
+  verses,
 };

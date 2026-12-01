@@ -59,11 +59,39 @@ export type QuestionOption = {
   is_correct: boolean;
 };
 
+export type DailyVerse = {
+  id: string;
+  verse_date: string;
+  reference_en: string;
+  reference_ur: string;
+  verse_en: string;
+  verse_ur: string;
+  explanation_en: string;
+  explanation_ur: string;
+  is_active: boolean;
+  created_at: string;
+};
+
 export type ContentState = {
   activities: Activity[];
   questions: Question[];
   options: QuestionOption[];
+  verses: DailyVerse[];
 };
+
+export const LEARNING_ACTIVITY_TYPES = ACTIVITY_TYPES.filter(
+  (type) => type.value !== "scripture_challenge",
+);
+
+export const CHALLENGE_ACTIVITY_TYPES = ACTIVITY_TYPES.filter(
+  (type) => type.value === "scripture_challenge",
+);
+
+export type ContentSection = "activities" | "challenges";
+
+export function activitySection(type: ActivityType): ContentSection {
+  return type === "scripture_challenge" ? "challenges" : "activities";
+}
 
 export function activityTypeLabel(type: ActivityType) {
   return ACTIVITY_TYPES.find((item) => item.value === type)?.label ?? type;
