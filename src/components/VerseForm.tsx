@@ -108,7 +108,7 @@ export function VerseForm({
     }
   }
 
-  function onSubmit(event: FormEvent) {
+  async function onSubmit(event: FormEvent) {
     event.preventDefault();
     const nextErrors = validate(draft, verses);
     setErrors(nextErrors);
@@ -127,19 +127,27 @@ export function VerseForm({
       explanation_en: draft.explanation_en.trim(),
       explanation_ur: draft.explanation_ur.trim(),
     };
-    saveVerse(saved);
-    router.push("/bible");
+    try {
+      await saveVerse(saved);
+      router.push("/bible");
+    } catch (error) {
+      setErrors([error instanceof Error ? error.message : "Could not save."]);
+    }
   }
 
-  function onDelete() {
+  async function onDelete() {
     if (!verse) {
       return;
     }
     if (!window.confirm("Delete this daily verse?")) {
       return;
     }
-    deleteVerse(verse.id);
-    router.push("/bible");
+    try {
+      await deleteVerse(verse.id);
+      router.push("/bible");
+    } catch (error) {
+      setErrors([error instanceof Error ? error.message : "Could not delete."]);
+    }
   }
 
   return (
@@ -226,7 +234,7 @@ export function VerseForm({
           <span>
             <span className="block text-sm font-semibold text-ink">Publish status</span>
             <span className="mt-1 block text-sm text-muted">
-              Published verses are the ones the Bible tab will read later.
+              Published verses appear on the Bible tab.
             </span>
           </span>
           <span className="flex items-center gap-3">

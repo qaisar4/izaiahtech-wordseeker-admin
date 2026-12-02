@@ -4,10 +4,10 @@ import Link from "next/link";
 
 import { useContent } from "@/lib/content-store";
 import { activityTypeLabel } from "@/types/content";
-import { PageHeader, StatusBadge, StorageNote } from "@/components/ui";
+import { LoadError, PageHeader, StatusBadge } from "@/components/ui";
 
 export default function ResultsPage() {
-  const { activities, questions, loaded } = useContent();
+  const { activities, questions, loaded, error } = useContent();
   const rows = [...activities]
     .sort((a, b) => a.title_en.localeCompare(b.title_en))
     .map((activity) => {
@@ -28,7 +28,7 @@ export default function ResultsPage() {
         title="Results"
         description="When a learner finishes, the app shows the score, correct answers, total questions, and badges earned. Score is the percent correct. Badges are the sum of each correct question."
       />
-      <StorageNote />
+      <LoadError message={error} />
 
       {!loaded ? <p className="text-muted">Loading results preview…</p> : null}
       {loaded && rows.length === 0 ? (

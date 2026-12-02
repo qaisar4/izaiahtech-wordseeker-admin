@@ -4,11 +4,11 @@ import Link from "next/link";
 
 import { useContent } from "@/lib/content-store";
 import { activityTypeLabel, type ContentSection } from "@/types/content";
-import { PageHeader, PrimaryLink, StatusBadge, StorageNote } from "@/components/ui";
+import { LoadError, PageHeader, PrimaryLink, StatusBadge } from "@/components/ui";
 
 export function ActivityIndex({ section }: { section: ContentSection }) {
   const challenge = section === "challenges";
-  const { activities, questions, loaded } = useContent();
+  const { activities, questions, loaded, error } = useContent();
   const ordered = activities
     .filter((activity) => (activity.type === "scripture_challenge") === challenge)
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
@@ -28,7 +28,7 @@ export function ActivityIndex({ section }: { section: ContentSection }) {
           </PrimaryLink>
         }
       />
-      <StorageNote />
+      <LoadError message={error} />
 
       {!loaded ? <p className="text-muted">Loading {challenge ? "challenges" : "activities"}…</p> : null}
       {loaded && ordered.length === 0 ? (

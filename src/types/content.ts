@@ -57,6 +57,17 @@ export type QuestionOption = {
   option_text_en: string;
   option_text_ur: string;
   is_correct: boolean;
+  sort_order?: number;
+};
+
+export type Prayer = {
+  id: string;
+  category_en: string;
+  category_ur: string;
+  prayer_en: string;
+  prayer_ur: string;
+  created_at: string;
+  updated_at: string;
 };
 
 export type DailyVerse = {
@@ -77,6 +88,7 @@ export type ContentState = {
   questions: Question[];
   options: QuestionOption[];
   verses: DailyVerse[];
+  prayers: Prayer[];
 };
 
 export const LEARNING_ACTIVITY_TYPES = ACTIVITY_TYPES.filter(

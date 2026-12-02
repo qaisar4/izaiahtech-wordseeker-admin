@@ -431,4 +431,28 @@ export const seedContent: ContentState = {
   questions,
   options,
   verses,
+  prayers: [],
 };
+
+export const seedPrayers = [
+  {
+    id: "prayer-morning",
+    category_en: "Morning",
+    category_ur: "صبح",
+    prayer_en:
+      "Lord, thank you for this morning. Lead me in your ways today, and keep your word close to my heart.",
+    prayer_ur:
+      "خداوند، اس صبح کا شکر ہے۔ آج مجھے اپنی راہوں پر لے چل، اور اپنے کلام کو میرے دل کے قریب رکھ۔",
+    created_at: "2026-12-01T08:00:00.000Z",
+  },
+  {
+    id: "prayer-thanksgiving",
+    category_en: "Thanksgiving",
+    category_ur: "شکرگزاری",
+    prayer_en:
+      "God, I thank you for your care. You stay with your people, and your mercy is new every morning.",
+    prayer_ur:
+      "خدا، تیری نگہبانی کا شکر ہے۔ تو اپنے لوگوں کے ساتھ رہتا ہے، اور تیرا رحم ہر صبح نیا ہوتا ہے۔",
+    created_at: "2026-12-01T09:00:00.000Z",
+  },
+];

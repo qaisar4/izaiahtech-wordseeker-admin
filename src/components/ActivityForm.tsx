@@ -106,7 +106,7 @@ export function ActivityForm({
     }
   }
 
-  function onSubmit(event: FormEvent) {
+  async function onSubmit(event: FormEvent) {
     event.preventDefault();
     const nextErrors = validate(draft);
     setErrors(nextErrors);
@@ -123,19 +123,27 @@ export function ActivityForm({
       description_en: draft.description_en.trim(),
       description_ur: draft.description_ur.trim(),
     };
-    saveActivity(saved);
-    router.push(`/activities/${saved.id}`);
+    try {
+      await saveActivity(saved);
+      router.push(`/activities/${saved.id}`);
+    } catch (error) {
+      setErrors([error instanceof Error ? error.message : "Could not save."]);
+    }
   }
 
-  function onDelete() {
+  async function onDelete() {
     if (!activity) {
       return;
     }
     if (!window.confirm("Delete this activity and its questions?")) {
       return;
     }
-    deleteActivity(activity.id);
-    router.push(listHref);
+    try {
+      await deleteActivity(activity.id);
+      router.push(listHref);
+    } catch (error) {
+      setErrors([error instanceof Error ? error.message : "Could not delete."]);
+    }
   }
 
   return (
@@ -212,7 +220,7 @@ export function ActivityForm({
           <span>
             <span className="block text-sm font-semibold text-ink">Publish status</span>
             <span className="mt-1 block text-sm text-muted">
-              Published activities are the ones the mobile app will read later.
+              Published activities appear in the mobile app.
             </span>
           </span>
           <span className="flex items-center gap-3">

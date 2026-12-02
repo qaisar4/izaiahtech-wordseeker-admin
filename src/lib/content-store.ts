@@ -8,31 +8,35 @@ import {
   type ContentState,
   type DailyVerse,
   type Difficulty,
+  type Prayer,
   type Question,
   type QuestionOption,
 } from "@/types/content";
 
-import { seedContent } from "./seed";
+import { seedIfEmpty, seedPrayersIfEmpty } from "./seed-remote";
+import { createClient } from "./supabase/client";
 import { preferYasu } from "./yasu";
 
-const STORAGE_KEY = "wordseeker-admin-content-v1";
-const SEED_FLAG = "wordseeker-admin-seeded-v1";
-const VERSE_SEED_FLAG = "wordseeker-admin-verses-seeded-v1";
+const LOCAL_KEY = "wordseeker-admin-content-v1";
+const MIGRATED_KEY = "wordseeker-admin-supabase-migrated";
 
 const emptyContent: ContentState = {
   activities: [],
   questions: [],
   options: [],
   verses: [],
+  prayers: [],
 };
 
 type Library = {
   loaded: boolean;
+  error: string | null;
   content: ContentState;
 };
 
-const initialLibrary: Library = { loaded: false, content: emptyContent };
+const initialLibrary: Library = { loaded: false, error: null, content: emptyContent };
 let library = initialLibrary;
+let request: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 
 function notify() {
@@ -41,8 +45,22 @@ function notify() {
   }
 }
 
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
 function isDifficulty(value: string): value is Difficulty {
   return value === "easy" || value === "medium" || value === "hard";
+}
+
+function failure(error: { message: string; code?: string } | null, fallback: string) {
+  if (error?.code === "PGRST205" || error?.message?.includes("schema cache")) {
+    return new Error(
+      "Supabase does not have the content tables yet. Run supabase/content.sql in the SQL editor, then reload.",
+    );
+  }
+  return new Error(error?.message || fallback);
 }
 
 function normalizeQuestion(question: Question): Question {
@@ -52,28 +70,10 @@ function normalizeQuestion(question: Question): Question {
     ...question,
     difficulty,
     passage_en: question.passage_en ?? "",
-    passage_ur: question.passage_ur ?? "",
+    passage_ur: preferYasu(question.passage_ur ?? ""),
+    question_text_ur: preferYasu(question.question_text_ur ?? ""),
+    explanation_ur: preferYasu(question.explanation_ur ?? ""),
     xp_value: typeof xp === "number" && Number.isFinite(xp) ? Math.max(0, Math.round(xp)) : XP_BY_DIFFICULTY[difficulty],
-  };
-}
-
-function isVerseDate(value: string) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value);
-}
-
-function normalizeVerse(verse: DailyVerse): DailyVerse | null {
-  if (!verse || typeof verse.id !== "string" || !isVerseDate(verse.verse_date ?? "")) {
-    return null;
-  }
-  return {
-    ...verse,
-    reference_en: verse.reference_en ?? "",
-    reference_ur: preferYasu(verse.reference_ur ?? ""),
-    verse_en: verse.verse_en ?? "",
-    verse_ur: preferYasu(verse.verse_ur ?? ""),
-    explanation_en: verse.explanation_en ?? "",
-    explanation_ur: preferYasu(verse.explanation_ur ?? ""),
-    is_active: Boolean(verse.is_active),
   };
 }
 
@@ -84,201 +84,225 @@ function normalizeContent(content: ContentState): ContentState {
       title_ur: preferYasu(activity.title_ur),
       description_ur: preferYasu(activity.description_ur),
     })),
-    questions: content.questions.map((question) => {
-      const normalized = normalizeQuestion(question);
-      return {
-        ...normalized,
-        question_text_ur: preferYasu(normalized.question_text_ur),
-        explanation_ur: preferYasu(normalized.explanation_ur),
-        passage_ur: preferYasu(normalized.passage_ur),
-      };
-    }),
-    options: content.options.map((option) => ({
-      ...option,
-      option_text_ur: preferYasu(option.option_text_ur),
+    questions: content.questions.map((question) => normalizeQuestion(question)),
+    options: content.options
+      .map((option) => ({
+        ...option,
+        option_text_ur: preferYasu(option.option_text_ur),
+        sort_order: option.sort_order ?? 0,
+      }))
+      .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)),
+    verses: content.verses.map((verse) => ({
+      ...verse,
+      verse_date: String(verse.verse_date).slice(0, 10),
+      reference_ur: preferYasu(verse.reference_ur ?? ""),
+      verse_ur: preferYasu(verse.verse_ur ?? ""),
+      explanation_ur: preferYasu(verse.explanation_ur ?? ""),
     })),
-    verses: content.verses.flatMap((verse) => {
-      const normalized = normalizeVerse(verse);
-      return normalized ? [normalized] : [];
-    }),
+    prayers: content.prayers.map((prayer) => ({
+      ...prayer,
+      category_ur: preferYasu(prayer.category_ur ?? ""),
+      prayer_ur: preferYasu(prayer.prayer_ur ?? ""),
+    })),
   };
 }
 
-function mergeMissingVerses(content: ContentState): ContentState {
-  const ids = new Set(content.verses.map((verse) => verse.id));
-  const missing = seedContent.verses.filter((verse) => !ids.has(verse.id));
-  if (missing.length === 0) {
-    return content;
+async function readContent(): Promise<ContentState> {
+  const supabase = createClient();
+  const [activities, questions, options, verses, prayers] = await Promise.all([
+    supabase.from("activities").select("*").order("created_at", { ascending: false }),
+    supabase.from("questions").select("*").order("created_at", { ascending: true }),
+    supabase.from("question_options").select("*").order("sort_order", { ascending: true }),
+    supabase.from("daily_verses").select("*").order("verse_date", { ascending: false }),
+    supabase.from("prayers").select("*").order("created_at", { ascending: false }),
+  ]);
+  const error = activities.error || questions.error || options.error || verses.error || prayers.error;
+  if (error) {
+    throw failure(error, "Could not load content.");
   }
-  return {
-    ...content,
-    verses: [...missing, ...content.verses],
-  };
+  return normalizeContent({
+    activities: (activities.data ?? []) as Activity[],
+    questions: (questions.data ?? []) as Question[],
+    options: (options.data ?? []) as QuestionOption[],
+    verses: (verses.data ?? []) as DailyVerse[],
+    prayers: (prayers.data ?? []) as Prayer[],
+  });
 }
 
-function mergeMissingSeed(content: ContentState): ContentState {
-  const ids = new Set(content.activities.map((activity) => activity.id));
-  const missing = seedContent.activities.filter((activity) => !ids.has(activity.id));
-  if (missing.length === 0) {
-    return content;
+function optionOrder(options: QuestionOption[]) {
+  const nextIndex = new Map<string, number>();
+  return options.map((option) => {
+    const sortOrder = nextIndex.get(option.question_id) ?? option.sort_order ?? 0;
+    nextIndex.set(option.question_id, sortOrder + 1);
+    return { ...option, sort_order: sortOrder };
+  });
+}
+
+async function importBrowserLibrary() {
+  const raw = localStorage.getItem(LOCAL_KEY);
+  if (!raw) {
+    return false;
   }
-  const missingIds = new Set(missing.map((activity) => activity.id));
-  const questions = seedContent.questions.filter((item) => missingIds.has(item.activity_id));
-  const questionIds = new Set(questions.map((item) => item.id));
-  return {
-    activities: [...missing, ...content.activities],
-    questions: [...questions, ...content.questions],
-    options: [
-      ...seedContent.options.filter((item) => questionIds.has(item.question_id)),
-      ...content.options,
-    ],
-    verses: content.verses,
-  };
-}
-
-function readContent(): ContentState | null {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return emptyContent;
+  const parsed = JSON.parse(raw) as Partial<ContentState>;
+  const activities = Array.isArray(parsed.activities) ? parsed.activities : [];
+  const questions = Array.isArray(parsed.questions) ? parsed.questions : [];
+  const options = Array.isArray(parsed.options) ? parsed.options : [];
+  const verses = Array.isArray(parsed.verses) ? parsed.verses : [];
+  if (activities.length + questions.length + verses.length === 0) {
+    return false;
+  }
+  const supabase = createClient();
+  const steps: [string, unknown[]][] = [
+    ["activities", activities],
+    ["questions", questions],
+    ["question_options", optionOrder(options)],
+    ["daily_verses", verses],
+  ];
+  for (const [table, rows] of steps) {
+    if (rows.length === 0) {
+      continue;
     }
+    const { error } = await supabase.from(table).upsert(rows);
+    if (error) {
+      throw failure(error, "Could not move the saved browser content into Supabase.");
+    }
+  }
+  return true;
+}
 
-    const parsed = JSON.parse(raw) as Partial<ContentState>;
-    return normalizeContent({
-      activities: Array.isArray(parsed.activities) ? parsed.activities : [],
-      questions: Array.isArray(parsed.questions) ? parsed.questions : [],
-      options: Array.isArray(parsed.options) ? parsed.options : [],
-      verses: Array.isArray(parsed.verses) ? parsed.verses : [],
+async function reload() {
+  try {
+    let content = await readContent();
+    const empty = content.activities.length === 0 && content.verses.length === 0 && content.prayers.length === 0;
+    if (empty && !localStorage.getItem(MIGRATED_KEY)) {
+      const imported = await importBrowserLibrary();
+      if (!imported) {
+        await seedIfEmpty(createClient());
+      } else {
+        await seedPrayersIfEmpty(createClient());
+      }
+      localStorage.setItem(MIGRATED_KEY, "1");
+      content = await readContent();
+    }
+    library = { loaded: true, error: null, content };
+  } catch (error) {
+    library = {
+      loaded: true,
+      error: error instanceof Error ? error.message : "Could not load content.",
+      content: library.content,
+    };
+  }
+  notify();
+}
+
+export function loadContent() {
+  if (!request) {
+    request = reload().finally(() => {
+      request = null;
     });
-  } catch {
-    return null;
   }
-}
-
-function loadLibrary() {
-  if (library.loaded || typeof window === "undefined") {
-    return;
-  }
-
-  const stored = readContent();
-  if (!stored) {
-    library = { loaded: true, content: emptyContent };
-    notify();
-    return;
-  }
-
-  let content = stored;
-  const seeding = !localStorage.getItem(SEED_FLAG);
-  if (seeding) {
-    content = mergeMissingSeed(content);
-    localStorage.setItem(SEED_FLAG, "1");
-  }
-  if (!localStorage.getItem(VERSE_SEED_FLAG)) {
-    content = mergeMissingVerses(content);
-    localStorage.setItem(VERSE_SEED_FLAG, "1");
-  }
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(content));
-
-  library = { loaded: true, content };
-  notify();
-}
-
-function writeLibrary(content: ContentState) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(content));
-  library = { loaded: true, content };
-  notify();
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+  return request;
 }
 
 export function useContent() {
   const snapshot = useSyncExternalStore(subscribe, () => library, () => initialLibrary);
 
   useEffect(() => {
-    loadLibrary();
+    void loadContent();
   }, []);
 
   return {
     loaded: snapshot.loaded,
+    error: snapshot.error,
     activities: snapshot.content.activities,
     questions: snapshot.content.questions,
     options: snapshot.content.options,
     verses: snapshot.content.verses,
+    prayers: snapshot.content.prayers,
   };
 }
 
-export function saveActivity(activity: Activity) {
-  loadLibrary();
-  const current = library.content;
-  const exists = current.activities.some((item) => item.id === activity.id);
-  writeLibrary({
-    ...current,
-    activities: exists
-      ? current.activities.map((item) => (item.id === activity.id ? activity : item))
-      : [activity, ...current.activities],
-  });
+export async function saveActivity(activity: Activity) {
+  const { error } = await createClient().from("activities").upsert(activity);
+  if (error) {
+    throw failure(error, "Could not save the activity.");
+  }
+  await reload();
 }
 
-export function deleteActivity(id: string) {
-  loadLibrary();
-  const current = library.content;
-  const questionIds = new Set(
-    current.questions.filter((question) => question.activity_id === id).map((question) => question.id),
-  );
-  writeLibrary({
-    activities: current.activities.filter((activity) => activity.id !== id),
-    questions: current.questions.filter((question) => question.activity_id !== id),
-    options: current.options.filter((option) => !questionIds.has(option.question_id)),
-    verses: current.verses,
-  });
+export async function deleteActivity(id: string) {
+  const { error } = await createClient().from("activities").delete().eq("id", id);
+  if (error) {
+    throw failure(error, "Could not delete the activity.");
+  }
+  await reload();
 }
 
-export function saveVerse(verse: DailyVerse) {
-  loadLibrary();
-  const current = library.content;
-  const exists = current.verses.some((item) => item.id === verse.id);
-  writeLibrary({
-    ...current,
-    verses: exists
-      ? current.verses.map((item) => (item.id === verse.id ? verse : item))
-      : [verse, ...current.verses],
-  });
+export async function saveVerse(verse: DailyVerse) {
+  const { error } = await createClient().from("daily_verses").upsert(verse);
+  if (error) {
+    throw failure(error, "Could not save the verse.");
+  }
+  await reload();
 }
 
-export function deleteVerse(id: string) {
-  loadLibrary();
-  const current = library.content;
-  writeLibrary({
-    ...current,
-    verses: current.verses.filter((verse) => verse.id !== id),
-  });
+export async function deleteVerse(id: string) {
+  const { error } = await createClient().from("daily_verses").delete().eq("id", id);
+  if (error) {
+    throw failure(error, "Could not delete the verse.");
+  }
+  await reload();
 }
 
-export function saveQuestion(question: Question, options: QuestionOption[]) {
-  loadLibrary();
-  const current = library.content;
-  const exists = current.questions.some((item) => item.id === question.id);
-  writeLibrary({
-    ...current,
-    questions: exists
-      ? current.questions.map((item) => (item.id === question.id ? question : item))
-      : [question, ...current.questions],
-    options: [
-      ...options,
-      ...current.options.filter((option) => option.question_id !== question.id),
-    ],
-  });
+export async function saveQuestion(question: Question, options: QuestionOption[]) {
+  const supabase = createClient();
+  const { error } = await supabase.from("questions").upsert(question);
+  if (error) {
+    throw failure(error, "Could not save the question.");
+  }
+  const ranked = options.map((option, index) => ({ ...option, sort_order: index }));
+  const { error: optionError } = await supabase.from("question_options").upsert(ranked);
+  if (optionError) {
+    throw failure(optionError, "Could not save the options.");
+  }
+  const { data: existing, error: readError } = await supabase
+    .from("question_options")
+    .select("id")
+    .eq("question_id", question.id);
+  if (readError) {
+    throw failure(readError, "Could not save the options.");
+  }
+  const keep = new Set(ranked.map((option) => option.id));
+  const remove = (existing ?? []).map((option) => option.id).filter((id) => !keep.has(id));
+  if (remove.length > 0) {
+    const { error: deleteError } = await supabase.from("question_options").delete().in("id", remove);
+    if (deleteError) {
+      throw failure(deleteError, "Could not save the options.");
+    }
+  }
+  await reload();
 }
 
-export function deleteQuestion(id: string) {
-  loadLibrary();
-  const current = library.content;
-  writeLibrary({
-    ...current,
-    questions: current.questions.filter((question) => question.id !== id),
-    options: current.options.filter((option) => option.question_id !== id),
-  });
+export async function deleteQuestion(id: string) {
+  const { error } = await createClient().from("questions").delete().eq("id", id);
+  if (error) {
+    throw failure(error, "Could not delete the question.");
+  }
+  await reload();
+}
+
+export async function savePrayer(prayer: Pick<Prayer, "id" | "category_en" | "category_ur" | "prayer_en" | "prayer_ur">) {
+  const { error } = await createClient().from("prayers").upsert(prayer);
+  if (error) {
+    throw failure(error, "Could not save the prayer.");
+  }
+  await reload();
+}
+
+export async function deletePrayer(id: string) {
+  const { error } = await createClient().from("prayers").delete().eq("id", id);
+  if (error) {
+    throw failure(error, "Could not delete the prayer.");
+  }
+  await reload();
 }

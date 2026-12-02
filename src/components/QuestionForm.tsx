@@ -259,7 +259,7 @@ export function QuestionForm({
     }
   }
 
-  function onSubmit(event: FormEvent) {
+  async function onSubmit(event: FormEvent) {
     event.preventDefault();
     const nextErrors = validate(draft, kind);
     setErrors(nextErrors);
@@ -287,19 +287,27 @@ export function QuestionForm({
       option_text_en: option.option_text_en.trim(),
       option_text_ur: option.option_text_ur.trim(),
     }));
-    saveQuestion(saved, nextOptions);
-    router.push(`/activities/${activity.id}`);
+    try {
+      await saveQuestion(saved, nextOptions);
+      router.push(`/activities/${activity.id}`);
+    } catch (error) {
+      setErrors([error instanceof Error ? error.message : "Could not save."]);
+    }
   }
 
-  function onDelete() {
+  async function onDelete() {
     if (!question) {
       return;
     }
     if (!window.confirm("Delete this question and its options?")) {
       return;
     }
-    deleteQuestion(draft.id);
-    router.push(`/activities/${activity.id}`);
+    try {
+      await deleteQuestion(draft.id);
+      router.push(`/activities/${activity.id}`);
+    } catch (error) {
+      setErrors([error instanceof Error ? error.message : "Could not delete."]);
+    }
   }
 
   const label = promptLabel(kind);

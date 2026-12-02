@@ -109,10 +109,13 @@ export function TranslateBar({
   );
 }
 
-export function StorageNote() {
+export function LoadError({ message }: { message: string | null }) {
+  if (!message) {
+    return null;
+  }
   return (
-    <p className="mb-6 rounded-2xl border border-gold-soft bg-gold-soft/40 px-4 py-3 text-sm text-ink">
-      Saved in this browser for now. The phone plays the starter verses, activities, and challenges shipped with the app. Edits here stay in this browser until Supabase is connected.
+    <p className="mb-6 rounded-2xl border border-[#e7c7b8] bg-[#fbf1ec] px-4 py-3 text-sm text-[#7a3e2e]">
+      {message}
     </p>
   );
 }

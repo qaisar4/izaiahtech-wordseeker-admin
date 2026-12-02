@@ -4,10 +4,10 @@ import Link from "next/link";
 
 import { useContent } from "@/lib/content-store";
 import { formatISODate, todayISO } from "@/lib/dates";
-import { PageHeader, PrimaryLink, StatusBadge, StorageNote } from "@/components/ui";
+import { LoadError, PageHeader, PrimaryLink, StatusBadge } from "@/components/ui";
 
 export default function BiblePage() {
-  const { verses, loaded } = useContent();
+  const { verses, loaded, error } = useContent();
   const today = todayISO();
   const ordered = [...verses].sort((a, b) => b.verse_date.localeCompare(a.verse_date));
 
@@ -19,7 +19,7 @@ export default function BiblePage() {
         description="One verse and explanation each day. Published days build the list on the Bible tab."
         action={<PrimaryLink href="/bible/new">New verse</PrimaryLink>}
       />
-      <StorageNote />
+      <LoadError message={error} />
 
       {!loaded ? <p className="text-muted">Loading verses…</p> : null}
       {loaded && ordered.length === 0 ? (
