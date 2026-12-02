@@ -204,6 +204,7 @@ create policy "Staff write prayers"
   using (public.is_staff())
   with check (public.is_staff());
 
+create index if not exists activities_type_created_idx on public.activities (type, created_at desc);
 create index if not exists questions_activity_id_idx on public.questions (activity_id);
 create index if not exists question_options_question_id_idx on public.question_options (question_id, sort_order);
 create index if not exists daily_verses_date_idx on public.daily_verses (verse_date);
