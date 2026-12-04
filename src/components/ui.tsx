@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 
 export const inputClassName =
-  "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[15px] text-ink outline-none transition placeholder:text-muted/70 focus:border-ink";
+  "box-border w-full min-w-0 max-w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[15px] text-ink outline-none transition placeholder:text-muted/70 focus:border-ink";
 
 export const urduInputClassName = `${inputClassName} font-urdu text-lg leading-loose`;
 
@@ -17,7 +17,7 @@ export function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 flex items-baseline justify-between gap-3">
+      <span className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <span className="text-sm font-semibold text-ink">{label}</span>
         {hint ? <span className="text-xs tracking-wide text-muted uppercase">{hint}</span> : null}
       </span>
@@ -43,7 +43,7 @@ export function PageHeader({
         {kicker ? (
           <p className="text-xs font-semibold tracking-[0.18em] text-gold uppercase">{kicker}</p>
         ) : null}
-        <h1 className="mt-1 font-serif text-4xl tracking-tight text-ink">{title}</h1>
+        <h1 className="mt-1 font-serif text-3xl tracking-tight text-ink sm:text-4xl">{title}</h1>
         {description ? <p className="mt-2 max-w-2xl text-muted">{description}</p> : null}
       </div>
       {action}

@@ -55,9 +55,9 @@ export default function OverviewPage() {
               <li key={activity.id}>
                 <Link
                   href={`/activities/${activity.id}`}
-                  className="flex items-center justify-between gap-4 px-4 py-4 hover:bg-paper"
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 hover:bg-paper"
                 >
-                  <span>
+                  <span className="min-w-0 flex-1">
                     <span className="text-xs font-semibold tracking-wide text-gold uppercase">
                       {activityTypeLabel(activity.type)}
                     </span>

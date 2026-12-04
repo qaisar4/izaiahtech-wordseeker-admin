@@ -216,7 +216,7 @@ export function ActivityForm({
           </Field>
         </div>
 
-        <label className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-paper px-4 py-3">
+        <label className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-paper px-4 py-3">
           <span>
             <span className="block text-sm font-semibold text-ink">Publish status</span>
             <span className="mt-1 block text-sm text-muted">
@@ -258,7 +258,7 @@ export function ActivityForm({
 
       {activity ? (
         <section className="mt-10">
-          <div className="mb-4 flex items-start justify-between gap-3">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="font-serif text-2xl text-ink">Questions</h2>
               <p className="mt-1 text-sm text-muted">
@@ -282,9 +282,9 @@ export function ActivityForm({
                 <li key={question.id}>
                   <Link
                     href={`/activities/${activity.id}/questions/${question.id}`}
-                    className="flex items-center justify-between gap-4 px-4 py-4 hover:bg-paper"
+                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 hover:bg-paper"
                   >
-                    <span>
+                    <span className="min-w-0 flex-1">
                       <span className="block font-semibold text-ink">{question.question_text_en}</span>
                       <span dir="rtl" lang="ur" className="mt-1 block font-urdu text-muted">
                         {question.question_text_ur}

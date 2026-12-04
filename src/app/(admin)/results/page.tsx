@@ -37,37 +37,69 @@ export default function ResultsPage() {
         </p>
       ) : null}
       {loaded && rows.length > 0 ? (
-        <div className="overflow-hidden rounded-2xl border border-line bg-white">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-line bg-paper text-xs tracking-wide text-muted uppercase">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Activity</th>
-                <th className="px-4 py-3 font-semibold">Questions</th>
-                <th className="px-4 py-3 font-semibold">Perfect badges</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {rows.map((row) => (
-                <tr key={row.activity.id}>
-                  <td className="px-4 py-4">
-                    <Link href={`/activities/${row.activity.id}`} className="font-semibold text-ink hover:underline">
+        <>
+          <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white md:hidden">
+            {rows.map((row) => (
+              <li key={row.activity.id} className="px-4 py-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <Link
+                      href={`/activities/${row.activity.id}`}
+                      className="font-semibold break-words text-ink hover:underline"
+                    >
                       {row.activity.title_en}
                     </Link>
                     <span className="mt-1 block text-xs font-semibold tracking-wide text-gold uppercase">
                       {activityTypeLabel(row.activity.type)}
                     </span>
-                  </td>
-                  <td className="px-4 py-4 text-ink">{row.total}</td>
-                  <td className="px-4 py-4 text-ink">{row.xp}</td>
-                  <td className="px-4 py-4">
-                    <StatusBadge active={row.activity.is_active} />
-                  </td>
+                  </div>
+                  <StatusBadge active={row.activity.is_active} />
+                </div>
+                <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
+                  <div>
+                    <dt className="text-xs font-semibold tracking-wide text-muted uppercase">Questions</dt>
+                    <dd className="mt-1 font-semibold text-ink">{row.total}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-semibold tracking-wide text-muted uppercase">Perfect badges</dt>
+                    <dd className="mt-1 font-semibold text-ink">{row.xp}</dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto rounded-2xl border border-line bg-white md:block">
+            <table className="w-full min-w-[640px] text-left text-sm">
+              <thead className="border-b border-line bg-paper text-xs tracking-wide text-muted uppercase">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">Activity</th>
+                  <th className="px-4 py-3 font-semibold">Questions</th>
+                  <th className="px-4 py-3 font-semibold">Perfect badges</th>
+                  <th className="px-4 py-3 font-semibold">Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {rows.map((row) => (
+                  <tr key={row.activity.id}>
+                    <td className="px-4 py-4">
+                      <Link href={`/activities/${row.activity.id}`} className="font-semibold text-ink hover:underline">
+                        {row.activity.title_en}
+                      </Link>
+                      <span className="mt-1 block text-xs font-semibold tracking-wide text-gold uppercase">
+                        {activityTypeLabel(row.activity.type)}
+                      </span>
+                    </td>
+                    <td className="px-4 py-4 text-ink">{row.total}</td>
+                    <td className="px-4 py-4 text-ink">{row.xp}</td>
+                    <td className="px-4 py-4">
+                      <StatusBadge active={row.activity.is_active} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       ) : null}
     </div>
   );

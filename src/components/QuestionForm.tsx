@@ -441,7 +441,7 @@ export function QuestionForm({
           </Field>
         </div>
 
-        <label className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-paper px-4 py-3">
+        <label className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-paper px-4 py-3">
           <span>
             <span className="block text-sm font-semibold text-ink">Publish status</span>
             <span className="mt-1 block text-sm text-muted">Draft questions stay hidden from learners.</span>

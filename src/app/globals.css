@@ -18,8 +18,13 @@
   --font-urdu: var(--font-nastaliq), "Noto Nastaliq Urdu", serif;
 }
 
+html {
+  max-width: 100%;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  max-width: 100%;
 }

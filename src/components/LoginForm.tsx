@@ -12,10 +12,10 @@ export function LoginForm() {
   const [state, formAction, pending] = useActionState(login, initialState);
 
   return (
-    <form action={formAction} className="w-full max-w-md">
+    <form action={formAction} className="w-full min-w-0 max-w-full">
       <p className="text-xs font-semibold tracking-[0.18em] text-gold uppercase">Admin</p>
       <h2 className="mt-2 font-serif text-4xl text-ink">Sign in</h2>
-      <p className="mt-3 text-sm leading-6 text-muted">
+      <p className="mt-3 max-w-full text-sm leading-6 break-words text-muted">
         Use the email and password saved in Supabase. Admin and editor accounts can enter.
       </p>
 

@@ -13,10 +13,10 @@ export function SignupForm() {
   const [state, formAction, pending] = useActionState(signup, initialState);
 
   return (
-    <form action={formAction} className="w-full max-w-md">
+    <form action={formAction} className="w-full min-w-0 max-w-full">
       <p className="text-xs font-semibold tracking-[0.18em] text-gold uppercase">Staff</p>
       <h2 className="mt-2 font-serif text-4xl text-ink">Create account</h2>
-      <p className="mt-3 text-sm leading-6 text-muted">
+      <p className="mt-3 max-w-full text-sm leading-6 break-words text-muted">
         Add an email, a password, and a role. Use this again whenever you need another admin or editor.
       </p>
 
