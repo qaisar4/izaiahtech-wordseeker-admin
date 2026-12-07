@@ -432,6 +432,7 @@ export const seedContent: ContentState = {
   options,
   verses,
   prayers: [],
+  facts: [],
 };
 
 export const seedPrayers = [

@@ -70,6 +70,42 @@ export type Prayer = {
   updated_at: string;
 };
 
+export const FACT_KINDS = [
+  { value: "did_you_know", label: "Did you know?" },
+  { value: "faith_fact", label: "Faith Fact" },
+] as const;
+
+export const FACT_CATEGORIES = [
+  { value: "bible_facts", label: "Bible Facts" },
+  { value: "beliefs", label: "Christianity & Beliefs" },
+  { value: "history", label: "Christian History" },
+  { value: "traditions", label: "Christian Traditions" },
+  { value: "characters", label: "Biblical Characters" },
+  { value: "symbols", label: "Symbols & Their Meanings" },
+  { value: "festivals", label: "Festivals & Celebrations" },
+] as const;
+
+export type FactKind = (typeof FACT_KINDS)[number]["value"];
+export type FactCategory = (typeof FACT_CATEGORIES)[number]["value"];
+
+export type Fact = {
+  id: string;
+  kind: FactKind;
+  category: FactCategory;
+  body_en: string;
+  body_ur: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export function factKindLabel(kind: string) {
+  return FACT_KINDS.find((item) => item.value === kind)?.label ?? kind;
+}
+
+export function factCategoryLabel(category: string) {
+  return FACT_CATEGORIES.find((item) => item.value === category)?.label ?? category;
+}
+
 export type DailyVerse = {
   id: string;
   verse_date: string;
@@ -89,6 +125,7 @@ export type ContentState = {
   options: QuestionOption[];
   verses: DailyVerse[];
   prayers: Prayer[];
+  facts: Fact[];
 };
 
 export const LEARNING_ACTIVITY_TYPES = ACTIVITY_TYPES.filter(

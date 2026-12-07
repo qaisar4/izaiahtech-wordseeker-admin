@@ -8,6 +8,7 @@ import {
   type ContentState,
   type DailyVerse,
   type Difficulty,
+  type Fact,
   type Prayer,
   type Question,
   type QuestionOption,
@@ -26,15 +27,17 @@ const emptyContent: ContentState = {
   options: [],
   verses: [],
   prayers: [],
+  facts: [],
 };
 
 type Library = {
   loaded: boolean;
   error: string | null;
+  notice: string | null;
   content: ContentState;
 };
 
-const initialLibrary: Library = { loaded: false, error: null, content: emptyContent };
+const initialLibrary: Library = { loaded: false, error: null, notice: null, content: emptyContent };
 let library = initialLibrary;
 let request: Promise<void> | null = null;
 const listeners = new Set<() => void>();
@@ -104,29 +107,54 @@ function normalizeContent(content: ContentState): ContentState {
       category_ur: preferYasu(prayer.category_ur ?? ""),
       prayer_ur: preferYasu(prayer.prayer_ur ?? ""),
     })),
+    facts: content.facts.map((fact) => ({
+      ...fact,
+      body_ur: preferYasu(fact.body_ur ?? ""),
+    })),
   };
 }
 
-async function readContent(): Promise<ContentState> {
+function missingTable(error: { message: string; code?: string }) {
+  return error.code === "PGRST205" || error.message.includes("schema cache");
+}
+
+async function readContent(): Promise<{ content: ContentState; notice: string | null }> {
   const supabase = createClient();
-  const [activities, questions, options, verses, prayers] = await Promise.all([
+  const [activities, questions, options, verses, prayers, facts] = await Promise.all([
     supabase.from("activities").select("*").order("created_at", { ascending: false }),
     supabase.from("questions").select("*").order("created_at", { ascending: true }),
     supabase.from("question_options").select("*").order("sort_order", { ascending: true }),
     supabase.from("daily_verses").select("*").order("verse_date", { ascending: false }),
     supabase.from("prayers").select("*").order("created_at", { ascending: false }),
+    supabase.from("facts").select("*").order("created_at", { ascending: false }),
   ]);
   const error = activities.error || questions.error || options.error || verses.error || prayers.error;
   if (error) {
     throw failure(error, "Could not load content.");
   }
-  return normalizeContent({
-    activities: (activities.data ?? []) as Activity[],
-    questions: (questions.data ?? []) as Question[],
-    options: (options.data ?? []) as QuestionOption[],
-    verses: (verses.data ?? []) as DailyVerse[],
-    prayers: (prayers.data ?? []) as Prayer[],
-  });
+  let factRows: Fact[] = [];
+  let notice: string | null = null;
+  if (facts.error) {
+    if (missingTable(facts.error)) {
+      notice =
+        "Did you know? is not in Supabase yet. Run supabase/facts.sql in the SQL editor, then reload.";
+    } else {
+      throw failure(facts.error, "Could not load facts.");
+    }
+  } else {
+    factRows = (facts.data ?? []) as Fact[];
+  }
+  return {
+    content: normalizeContent({
+      activities: (activities.data ?? []) as Activity[],
+      questions: (questions.data ?? []) as Question[],
+      options: (options.data ?? []) as QuestionOption[],
+      verses: (verses.data ?? []) as DailyVerse[],
+      prayers: (prayers.data ?? []) as Prayer[],
+      facts: factRows,
+    }),
+    notice,
+  };
 }
 
 function optionOrder(options: QuestionOption[]) {
@@ -172,7 +200,8 @@ async function importBrowserLibrary() {
 
 async function reload() {
   try {
-    let content = await readContent();
+    let loaded = await readContent();
+    let content = loaded.content;
     const empty = content.activities.length === 0 && content.verses.length === 0 && content.prayers.length === 0;
     if (empty && !localStorage.getItem(MIGRATED_KEY)) {
       const imported = await importBrowserLibrary();
@@ -182,13 +211,15 @@ async function reload() {
         await seedPrayersIfEmpty(createClient());
       }
       localStorage.setItem(MIGRATED_KEY, "1");
-      content = await readContent();
+      loaded = await readContent();
+      content = loaded.content;
     }
-    library = { loaded: true, error: null, content };
+    library = { loaded: true, error: null, notice: loaded.notice, content };
   } catch (error) {
     library = {
       loaded: true,
       error: error instanceof Error ? error.message : "Could not load content.",
+      notice: library.notice,
       content: library.content,
     };
   }
@@ -219,6 +250,8 @@ export function useContent() {
     options: snapshot.content.options,
     verses: snapshot.content.verses,
     prayers: snapshot.content.prayers,
+    facts: snapshot.content.facts,
+    notice: snapshot.notice,
   };
 }
 
@@ -303,6 +336,24 @@ export async function deletePrayer(id: string) {
   const { error } = await createClient().from("prayers").delete().eq("id", id);
   if (error) {
     throw failure(error, "Could not delete the prayer.");
+  }
+  await reload();
+}
+
+export async function saveFact(
+  fact: Pick<Fact, "id" | "kind" | "category" | "body_en" | "body_ur">,
+) {
+  const { error } = await createClient().from("facts").upsert(fact);
+  if (error) {
+    throw failure(error, "Could not save the fact.");
+  }
+  await reload();
+}
+
+export async function deleteFact(id: string) {
+  const { error } = await createClient().from("facts").delete().eq("id", id);
+  if (error) {
+    throw failure(error, "Could not delete the fact.");
   }
   await reload();
 }

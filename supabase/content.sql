@@ -85,6 +85,24 @@ create table if not exists public.prayers (
   updated_at timestamptz not null default now()
 );
 
+create table if not exists public.facts (
+  id text primary key,
+  kind text not null check (kind in ('did_you_know', 'faith_fact')),
+  category text not null check (category in (
+    'bible_facts',
+    'beliefs',
+    'history',
+    'traditions',
+    'characters',
+    'symbols',
+    'festivals'
+  )),
+  body_en text not null,
+  body_ur text not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 create table if not exists public.activity_results (
   learner_id text not null,
   activity_id text not null references public.activities (id) on delete cascade,
@@ -102,11 +120,18 @@ create trigger prayers_touch_updated_at
   for each row
   execute function public.touch_updated_at();
 
+drop trigger if exists facts_touch_updated_at on public.facts;
+create trigger facts_touch_updated_at
+  before update on public.facts
+  for each row
+  execute function public.touch_updated_at();
+
 alter table public.activities enable row level security;
 alter table public.questions enable row level security;
 alter table public.question_options enable row level security;
 alter table public.daily_verses enable row level security;
 alter table public.prayers enable row level security;
+alter table public.facts enable row level security;
 alter table public.activity_results enable row level security;
 
 drop policy if exists "Read activities" on public.activities;
@@ -204,14 +229,30 @@ create policy "Staff write prayers"
   using (public.is_staff())
   with check (public.is_staff());
 
+drop policy if exists "Read facts" on public.facts;
+create policy "Read facts"
+  on public.facts
+  for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Staff write facts" on public.facts;
+create policy "Staff write facts"
+  on public.facts
+  for all
+  to authenticated
+  using (public.is_staff())
+  with check (public.is_staff());
+
 create index if not exists activities_type_created_idx on public.activities (type, created_at desc);
 create index if not exists questions_activity_id_idx on public.questions (activity_id);
 create index if not exists question_options_question_id_idx on public.question_options (question_id, sort_order);
 create index if not exists daily_verses_date_idx on public.daily_verses (verse_date);
 create index if not exists prayers_created_at_idx on public.prayers (created_at desc);
+create index if not exists facts_created_at_idx on public.facts (created_at desc);
 
-grant select on public.activities, public.questions, public.question_options, public.daily_verses, public.prayers to anon, authenticated;
-grant insert, update, delete on public.activities, public.questions, public.question_options, public.daily_verses, public.prayers to authenticated;
+grant select on public.activities, public.questions, public.question_options, public.daily_verses, public.prayers, public.facts to anon, authenticated;
+grant insert, update, delete on public.activities, public.questions, public.question_options, public.daily_verses, public.prayers, public.facts to authenticated;
 revoke all on public.activity_results from anon, authenticated;
 
 create or replace function public.save_activity_result(
