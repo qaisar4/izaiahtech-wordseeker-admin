@@ -110,8 +110,8 @@ const activities: Activity[] = [
   activity(
     "scripture-challenge-jesus",
     "scripture_challenge",
-    "Teachings of Jesus",
-    "یسوع کی تعلیمات",
+    "Teaching of Bible",
+    "بائبل کی تعلیم",
     "A few gentle questions on the teachings of Jesus.",
     "یسوع کی تعلیمات پر چند نرم سوال۔",
   ),

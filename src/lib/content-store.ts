@@ -80,13 +80,27 @@ function normalizeQuestion(question: Question): Question {
   };
 }
 
+function publishedActivity(activity: Activity) {
+  if (activity.title_en.trim() !== "Teachings of Jesus") {
+    return activity;
+  }
+  return {
+    ...activity,
+    title_en: "Teaching of Bible",
+    title_ur: "بائبل کی تعلیم",
+  };
+}
+
 function normalizeContent(content: ContentState): ContentState {
   return {
-    activities: content.activities.map((activity) => ({
-      ...activity,
-      title_ur: preferYasu(activity.title_ur),
-      description_ur: preferYasu(activity.description_ur),
-    })),
+    activities: content.activities.map((activity) => {
+      const titled = publishedActivity(activity);
+      return {
+        ...titled,
+        title_ur: preferYasu(titled.title_ur),
+        description_ur: preferYasu(activity.description_ur),
+      };
+    }),
     questions: content.questions.map((question) => normalizeQuestion(question)),
     options: content.options
       .map((option) => ({
