@@ -1,6 +1,6 @@
 export const ACTIVITY_TYPES = [
   { value: "learn", label: "Learn" },
-  { value: "scripture_challenge", label: "Scripture Challenge" },
+  { value: "scripture_challenge", label: "Scripture reflection" },
   { value: "read_reflect", label: "Read & Reflect" },
   { value: "true_false", label: "True or False" },
   { value: "who_is_this", label: "Who Is This?" },
@@ -162,7 +162,7 @@ export const ACTIVITY_NOTES: Record<ActivityType, string> = {
   learn:
     "A learning activity. Each question needs a prompt, answer options, one correct answer, and the badges a correct answer earns.",
   scripture_challenge:
-    "A Scripture challenge. After the last question the app shows score, correct answers, total questions, and badges earned.",
+    "A Scripture reflection. After the last question the app shows score, correct answers, total questions, and badges earned.",
   read_reflect:
     "Learners read the passage, then answer a reflective question. Add the verse in English and Urdu, a prompt, options, and one best answer.",
   true_false:

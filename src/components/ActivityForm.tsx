@@ -149,12 +149,12 @@ export function ActivityForm({
   return (
     <form onSubmit={onSubmit} className="mx-auto max-w-4xl">
       <PageHeader
-        kicker={activity ? activityTypeLabel(draft.type) : challenge ? "New challenge" : "New activity"}
+        kicker={activity ? activityTypeLabel(draft.type) : challenge ? "New reflection" : "New activity"}
         title={
           activity
-            ? draft.title_en || (challenge ? "Edit challenge" : "Edit activity")
+            ? draft.title_en || (challenge ? "Edit reflection" : "Edit activity")
             : challenge
-              ? "New challenge"
+              ? "New reflection"
               : "New activity"
         }
         description="English and Urdu are stored as separate fields."
@@ -240,7 +240,7 @@ export function ActivityForm({
           type="submit"
           className="inline-flex h-11 items-center rounded-full bg-ink px-5 text-sm font-semibold text-white"
         >
-          {challenge ? "Save challenge" : "Save activity"}
+          {challenge ? "Save reflection" : "Save activity"}
         </button>
         <Link href={listHref} className="text-sm font-semibold text-muted">
           Cancel
@@ -251,7 +251,7 @@ export function ActivityForm({
             onClick={onDelete}
             className="ml-auto text-sm font-semibold text-[#7a3e2e]"
           >
-            {challenge ? "Delete challenge" : "Delete activity"}
+            {challenge ? "Delete reflection" : "Delete activity"}
           </button>
         ) : null}
       </div>

@@ -21,7 +21,7 @@ export default function OverviewPage() {
       <PageHeader
         kicker="Library"
         title="Overview"
-        description="Author the daily Bible verse, prayers, Did you know? facts, the activities on Home, and the Scripture challenges."
+        description="Author the daily Bible verse, prayers, Did you know? facts, the activities on Home, and the Scripture reflections."
         action={<PrimaryLink href="/bible/new">New verse</PrimaryLink>}
       />
       <LoadError message={error} />
@@ -31,7 +31,7 @@ export default function OverviewPage() {
         <Stat label="Prayers" value={loaded ? prayers.length : "–"} hint="latest on Home" />
         <Stat label="Did you know?" value={loaded ? facts.length : "–"} hint="latest on Home" />
         <Stat label="Activities" value={loaded ? learning.length : "–"} hint="Home and Activities" />
-        <Stat label="Challenges" value={loaded ? challenges.length : "–"} hint="Challenges tab" />
+        <Stat label="Reflect" value={loaded ? challenges.length : "–"} hint="Reflect tab" />
         <Stat label="Questions" value={loaded ? `${publishedQuestions}/${questions.length}` : "–"} hint="published / total" />
       </div>
 

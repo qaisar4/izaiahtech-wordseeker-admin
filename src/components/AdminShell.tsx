@@ -13,7 +13,7 @@ const links = [
   { href: "/prayers", label: "Prayers" },
   { href: "/facts", label: "Did you know?" },
   { href: "/activities", label: "Activities" },
-  { href: "/challenges", label: "Challenges" },
+  { href: "/challenges", label: "Reflect" },
   { href: "/results", label: "Results" },
 ];
 

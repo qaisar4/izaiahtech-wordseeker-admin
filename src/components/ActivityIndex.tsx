@@ -16,24 +16,24 @@ export function ActivityIndex({ section }: { section: ContentSection }) {
     <div className="mx-auto max-w-5xl">
       <PageHeader
         kicker="Content"
-        title={challenge ? "Challenges" : "Activities"}
+        title={challenge ? "Reflect" : "Activities"}
         description={
           challenge
-            ? "Scripture challenges for the Challenges tab. Each one is a set of questions with badges."
+            ? "Scripture reflections for the Reflect tab. Each one is a set of questions with badges."
             : "Learn, Read & Reflect, True or False, and Who Is This? These appear on Home and the Activities tab."
         }
         action={
           <PrimaryLink href={challenge ? "/challenges/new" : "/activities/new"}>
-            {challenge ? "New challenge" : "New activity"}
+            {challenge ? "New reflection" : "New activity"}
           </PrimaryLink>
         }
       />
       <LoadError message={error} />
 
-      {!loaded ? <p className="text-muted">Loading {challenge ? "challenges" : "activities"}…</p> : null}
+      {!loaded ? <p className="text-muted">Loading {challenge ? "reflections" : "activities"}…</p> : null}
       {loaded && ordered.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-line px-4 py-8 text-sm text-muted">
-          No {challenge ? "challenges" : "activities"} yet.
+          No {challenge ? "reflections" : "activities"} yet.
         </p>
       ) : null}
       {loaded && ordered.length > 0 ? (

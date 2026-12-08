@@ -112,8 +112,8 @@ const activities: Activity[] = [
     "scripture_challenge",
     "Teachings of Jesus",
     "یسوع کی تعلیمات",
-    "A short challenge on the teachings of Jesus.",
-    "یسوع کی تعلیمات پر ایک مختصر چیلنج۔",
+    "A few gentle questions on the teachings of Jesus.",
+    "یسوع کی تعلیمات پر چند نرم سوال۔",
   ),
 ];
 
