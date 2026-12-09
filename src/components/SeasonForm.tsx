@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { deleteSeason, saveSeason, uploadSeasonImage } from "@/lib/content-store";
 import { todayISO } from "@/lib/dates";
+import { FAITH_SEASON_TITLES, faithSeasonTitle } from "@/lib/faith-season-titles";
 import { translateToUrdu } from "@/lib/translate";
 import type { FaithSeason, FaithSeasonTopic } from "@/types/content";
 import {
@@ -187,14 +188,13 @@ export function SeasonForm({
     setTranslateError("");
     try {
       const source = [
-        draft.title_en,
         draft.description_en,
         ...draft.topics.flatMap((topic) => [topic.title_en, topic.description_en, topic.content_en]),
       ];
       const translated = await translateToUrdu(source);
       setDraft((current) => {
         const topics = current.topics.map((topic, index) => {
-          const offset = 2 + index * 3;
+          const offset = 1 + index * 3;
           return {
             ...topic,
             title_ur: translated[offset] || topic.title_ur,
@@ -204,8 +204,8 @@ export function SeasonForm({
         });
         return {
           ...current,
-          title_ur: translated[0] || current.title_ur,
-          description_ur: translated[1] || current.description_ur,
+          title_ur: faithSeasonTitle(current.title_en)?.ur || current.title_ur,
+          description_ur: translated[0] || current.description_ur,
           topics,
         };
       });
@@ -304,6 +304,11 @@ export function SeasonForm({
   }
 
   const explore = draft.title_en.trim() ? `Explore ${draft.title_en.trim()}` : "Explore";
+  const titleChoices = FAITH_SEASON_TITLES.some((season) => season.en === draft.title_en)
+    ? FAITH_SEASON_TITLES
+    : draft.title_en.trim()
+      ? [{ en: draft.title_en, ur: draft.title_ur }, ...FAITH_SEASON_TITLES]
+      : FAITH_SEASON_TITLES;
 
   return (
     <form onSubmit={onSubmit} className="mx-auto max-w-4xl">
@@ -317,14 +322,29 @@ export function SeasonForm({
       <div className="mt-6 space-y-5 rounded-3xl border border-line bg-white p-5 sm:p-7">
         <TranslateBar busy={translating} error={translateError} onTranslate={translateEnglish} />
         <div className="grid gap-5 md:grid-cols-2">
-          <Field label="Title" hint="English">
-            <input
+          <Field label="Title" hint="Choose a season">
+            <select
               value={draft.title_en}
-              onChange={(event) => update("title_en", event.target.value)}
+              onChange={(event) => {
+                const next = event.target.value;
+                const title = titleChoices.find((season) => season.en === next);
+                setDraft((current) => ({
+                  ...current,
+                  title_en: next,
+                  title_ur: title?.ur ?? "",
+                }));
+              }}
               className={inputClassName}
-            />
+            >
+              <option value="">Choose a season</option>
+              {titleChoices.map((season) => (
+                <option key={season.en} value={season.en}>
+                  {season.en}
+                </option>
+              ))}
+            </select>
           </Field>
-          <Field label="Title" hint="Urdu">
+          <Field label="Title" hint="Urdu, filled from the list">
             <input
               dir="rtl"
               lang="ur"
