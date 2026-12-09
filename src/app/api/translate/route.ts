@@ -1,5 +1,6 @@
 import { resolveStaffRole } from "@/lib/staff";
 import { createClient } from "@/lib/supabase/server";
+import { unwrapLabeledTranslation, usableTranslation } from "@/lib/translation-text";
 import { preferYasu, protectJesusNames } from "@/lib/yasu";
 
 const MAX_TEXTS = 20;
@@ -37,8 +38,23 @@ async function translateLine(text: string) {
     return "";
   }
 
+  const direct = await requestTranslation(source.slice(0, MAX_LENGTH));
+  if (usableTranslation(direct)) {
+    return preferYasu(direct);
+  }
+
+  const labeled = await requestTranslation(`Word: ${source}`.slice(0, MAX_LENGTH));
+  const unwrapped = unwrapLabeledTranslation(labeled);
+  if (usableTranslation(unwrapped)) {
+    return preferYasu(unwrapped);
+  }
+
+  throw new Error("Translation failed");
+}
+
+async function requestTranslation(query: string) {
   const url = new URL("https://api.mymemory.translated.net/get");
-  url.searchParams.set("q", source.slice(0, MAX_LENGTH));
+  url.searchParams.set("q", query);
   url.searchParams.set("langpair", "en|ur");
 
   const response = await fetch(url);
@@ -56,5 +72,5 @@ async function translateLine(text: string) {
     throw new Error("Translation failed");
   }
 
-  return preferYasu(translated);
+  return translated;
 }

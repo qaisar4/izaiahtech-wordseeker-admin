@@ -320,7 +320,13 @@ export function useContent() {
 }
 
 export async function saveActivity(activity: Activity) {
-  const { error } = await createClient().from("activities").upsert(activity);
+  const { error } = await createClient()
+    .from("activities")
+    .upsert({
+      ...activity,
+      title_ur: preferYasu(activity.title_ur),
+      description_ur: preferYasu(activity.description_ur),
+    });
   if (error) {
     throw failure(error, "Could not save the activity.");
   }
@@ -336,7 +342,14 @@ export async function deleteActivity(id: string) {
 }
 
 export async function saveVerse(verse: DailyVerse) {
-  const { error } = await createClient().from("daily_verses").upsert(verse);
+  const { error } = await createClient()
+    .from("daily_verses")
+    .upsert({
+      ...verse,
+      reference_ur: preferYasu(verse.reference_ur),
+      verse_ur: preferYasu(verse.verse_ur),
+      explanation_ur: preferYasu(verse.explanation_ur),
+    });
   if (error) {
     throw failure(error, "Could not save the verse.");
   }
@@ -353,11 +366,20 @@ export async function deleteVerse(id: string) {
 
 export async function saveQuestion(question: Question, options: QuestionOption[]) {
   const supabase = createClient();
-  const { error } = await supabase.from("questions").upsert(question);
+  const { error } = await supabase.from("questions").upsert({
+    ...question,
+    question_text_ur: preferYasu(question.question_text_ur),
+    passage_ur: preferYasu(question.passage_ur),
+    explanation_ur: preferYasu(question.explanation_ur),
+  });
   if (error) {
     throw failure(error, "Could not save the question.");
   }
-  const ranked = options.map((option, index) => ({ ...option, sort_order: index }));
+  const ranked = options.map((option, index) => ({
+    ...option,
+    option_text_ur: preferYasu(option.option_text_ur),
+    sort_order: index,
+  }));
   const { error: optionError } = await supabase.from("question_options").upsert(ranked);
   if (optionError) {
     throw failure(optionError, "Could not save the options.");
@@ -389,7 +411,13 @@ export async function deleteQuestion(id: string) {
 }
 
 export async function savePrayer(prayer: Pick<Prayer, "id" | "category_en" | "category_ur" | "prayer_en" | "prayer_ur">) {
-  const { error } = await createClient().from("prayers").upsert(prayer);
+  const { error } = await createClient()
+    .from("prayers")
+    .upsert({
+      ...prayer,
+      category_ur: preferYasu(prayer.category_ur),
+      prayer_ur: preferYasu(prayer.prayer_ur),
+    });
   if (error) {
     throw failure(error, "Could not save the prayer.");
   }
@@ -407,7 +435,9 @@ export async function deletePrayer(id: string) {
 export async function saveFact(
   fact: Pick<Fact, "id" | "kind" | "category" | "body_en" | "body_ur">,
 ) {
-  const { error } = await createClient().from("facts").upsert(fact);
+  const { error } = await createClient()
+    .from("facts")
+    .upsert({ ...fact, body_ur: preferYasu(fact.body_ur) });
   if (error) {
     throw failure(error, "Could not save the fact.");
   }
@@ -512,11 +542,22 @@ export async function saveSeason(
     (previousTopics ?? []).map((topic) => topic.image_url ?? ""),
     season.cover_image_url,
   );
-  const { error } = await supabase.from("faith_seasons").upsert(season);
+  const { error } = await supabase.from("faith_seasons").upsert({
+    ...season,
+    title_ur: preferYasu(season.title_ur),
+    description_ur: preferYasu(season.description_ur),
+  });
   if (error) {
     throw failure(error, "Could not save the season.");
   }
-  const ranked = topics.map((topic, index) => ({ ...topic, season_id: season.id, display_order: index }));
+  const ranked = topics.map((topic, index) => ({
+    ...topic,
+    season_id: season.id,
+    title_ur: preferYasu(topic.title_ur),
+    description_ur: preferYasu(topic.description_ur),
+    content_ur: preferYasu(topic.content_ur),
+    display_order: index,
+  }));
   if (ranked.length > 0) {
     const { error: topicError } = await supabase.from("faith_season_content").upsert(ranked);
     if (topicError) {
