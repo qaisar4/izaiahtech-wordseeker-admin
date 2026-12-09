@@ -119,6 +119,40 @@ export type DailyVerse = {
   created_at: string;
 };
 
+export type FaithSeason = {
+  id: string;
+  title_en: string;
+  title_ur: string;
+  description_en: string;
+  description_ur: string;
+  cover_image_url: string;
+  start_date: string;
+  end_date: string;
+  is_enabled: boolean;
+  is_published: boolean;
+  is_featured: boolean;
+  display_priority: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type FaithSeasonTopic = {
+  id: string;
+  season_id: string;
+  title_en: string;
+  title_ur: string;
+  description_en: string;
+  description_ur: string;
+  content_en: string;
+  content_ur: string;
+  /** Always empty. The phone uses one bundled picture for every topic. */
+  image_url: string;
+  display_order: number;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
 export type ContentState = {
   activities: Activity[];
   questions: Question[];
@@ -126,6 +160,8 @@ export type ContentState = {
   verses: DailyVerse[];
   prayers: Prayer[];
   facts: Fact[];
+  seasons: FaithSeason[];
+  seasonTopics: FaithSeasonTopic[];
 };
 
 export const LEARNING_ACTIVITY_TYPES = ACTIVITY_TYPES.filter(

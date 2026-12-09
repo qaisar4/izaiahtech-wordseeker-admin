@@ -7,7 +7,7 @@ import { ACTIVITY_TYPES, activityTypeLabel } from "@/types/content";
 import { LoadError, PageHeader, PrimaryLink, StatusBadge } from "@/components/ui";
 
 export default function OverviewPage() {
-  const { activities, questions, verses, prayers, facts, loaded, error } = useContent();
+  const { activities, questions, verses, prayers, facts, seasons, loaded, error } = useContent();
   const learning = activities.filter((activity) => activity.type !== "scripture_challenge");
   const challenges = activities.filter((activity) => activity.type === "scripture_challenge");
   const publishedVerses = verses.filter((verse) => verse.is_active).length;
@@ -21,7 +21,7 @@ export default function OverviewPage() {
       <PageHeader
         kicker="Library"
         title="Overview"
-        description="Author the daily Bible verse, prayers, Did you know? facts, the activities on Home, and the Scripture reflections."
+        description="Author the daily Bible verse, prayers, Did you know? facts, Faith Seasons, the activities on Home, and the Scripture reflections."
         action={<PrimaryLink href="/bible/new">New verse</PrimaryLink>}
       />
       <LoadError message={error} />
@@ -30,6 +30,7 @@ export default function OverviewPage() {
         <Stat label="Daily verses" value={loaded ? `${publishedVerses}/${verses.length}` : "–"} hint="published / total" />
         <Stat label="Prayers" value={loaded ? prayers.length : "–"} hint="latest on Home" />
         <Stat label="Did you know?" value={loaded ? facts.length : "–"} hint="latest on Home" />
+        <Stat label="Faith Seasons" value={loaded ? seasons.length : "–"} hint="one active on Home" />
         <Stat label="Activities" value={loaded ? learning.length : "–"} hint="Home and Activities" />
         <Stat label="Reflect" value={loaded ? challenges.length : "–"} hint="Reflect tab" />
         <Stat label="Questions" value={loaded ? `${publishedQuestions}/${questions.length}` : "–"} hint="published / total" />

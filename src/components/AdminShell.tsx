@@ -12,6 +12,7 @@ const links = [
   { href: "/bible", label: "Bible" },
   { href: "/prayers", label: "Prayers" },
   { href: "/facts", label: "Did you know?" },
+  { href: "/seasons", label: "Faith Seasons" },
   { href: "/activities", label: "Activities" },
   { href: "/challenges", label: "Reflect" },
   { href: "/results", label: "Results" },

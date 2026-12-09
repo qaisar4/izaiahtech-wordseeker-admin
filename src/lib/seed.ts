@@ -433,6 +433,8 @@ export const seedContent: ContentState = {
   verses,
   prayers: [],
   facts: [],
+  seasons: [],
+  seasonTopics: [],
 };
 
 export const seedPrayers = [
