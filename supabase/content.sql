@@ -307,6 +307,10 @@ begin
        public.activity_results.xp_earned = excluded.xp_earned
        and public.activity_results.score <= excluded.score
      );
+
+  if to_regprocedure('public.refresh_profile_badges(text)') is not null then
+    perform public.refresh_profile_badges(trim(p_learner_id));
+  end if;
 end;
 $$;
 

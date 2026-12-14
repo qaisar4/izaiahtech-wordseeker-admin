@@ -198,7 +198,7 @@ export const ACTIVITY_NOTES: Record<ActivityType, string> = {
   learn:
     "A learning activity. Each question needs a prompt, answer options, one correct answer, and the badges a correct answer earns.",
   scripture_challenge:
-    "A Scripture reflection. After the last question the app shows score, correct answers, total questions, and badges earned.",
+    "A Scripture reflection. Finishing saves the score and the badges on the learner account. The app does not show the badge total.",
   read_reflect:
     "Learners read the passage, then answer a reflective question. Add the verse in English and Urdu, a prompt, options, and one best answer.",
   true_false:

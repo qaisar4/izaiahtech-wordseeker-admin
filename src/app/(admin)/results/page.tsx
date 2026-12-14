@@ -26,7 +26,7 @@ export default function ResultsPage() {
       <PageHeader
         kicker="After an activity"
         title="Results"
-        description="When a learner finishes, the app shows the score, correct answers, total questions, and badges earned. Score is the percent correct. Badges are the sum of each correct question."
+        description="Finishing saves the score and the badges on the learner account. The app does not show badges. Perfect badges is the total if every question is answered correctly."
       />
       <LoadError message={error} />
 

@@ -16,6 +16,7 @@ const links = [
   { href: "/activities", label: "Activities" },
   { href: "/challenges", label: "Reflect" },
   { href: "/results", label: "Results" },
+  { href: "/users", label: "Users" },
 ];
 
 function isCurrent(pathname: string, href: string) {
