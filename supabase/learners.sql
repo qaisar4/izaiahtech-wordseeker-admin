@@ -267,4 +267,119 @@ grant execute on function public.list_learners() to authenticated;
 grant execute on function public.list_learner_results(uuid) to authenticated;
 grant execute on function public.list_learner_purchases(uuid) to authenticated;
 
+create table if not exists public.activity_answers (
+  learner_id text not null,
+  activity_id text not null,
+  question_id text not null,
+  option_id text not null default '',
+  correct boolean not null,
+  primary key (learner_id, activity_id, question_id)
+);
+
+alter table public.activity_answers enable row level security;
+revoke all on public.activity_answers from anon, authenticated;
+
+create or replace function public.save_activity_answers(
+  p_learner_id text,
+  p_activity_id text,
+  p_answers jsonb
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  learner text := trim(p_learner_id);
+  activity text := trim(p_activity_id);
+  item jsonb;
+begin
+  if learner is null or length(learner) = 0 or activity is null or length(activity) = 0 then
+    raise exception 'learner and activity are required';
+  end if;
+  if p_answers is null or jsonb_typeof(p_answers) <> 'array' then
+    raise exception 'answers are required';
+  end if;
+  if not exists (
+    select 1
+    from public.activity_results
+    where activity_results.learner_id = learner
+      and activity_results.activity_id = activity
+  ) then
+    return;
+  end if;
+
+  delete from public.activity_answers
+  where activity_answers.learner_id = learner
+    and activity_answers.activity_id = activity;
+
+  for item in select value from jsonb_array_elements(p_answers)
+  loop
+    if coalesce(item ->> 'question_id', '') = '' then
+      continue;
+    end if;
+    insert into public.activity_answers (learner_id, activity_id, question_id, option_id, correct)
+    values (
+      learner,
+      activity,
+      item ->> 'question_id',
+      coalesce(item ->> 'option_id', ''),
+      coalesce((item ->> 'correct')::boolean, false)
+    )
+    on conflict (learner_id, activity_id, question_id) do update
+    set
+      option_id = excluded.option_id,
+      correct = excluded.correct;
+  end loop;
+end;
+$$;
+
+create or replace function public.list_learner_answers(p_learner_id uuid)
+returns table (
+  activity_id text,
+  question_id text,
+  prompt_en text,
+  chosen_en text,
+  correct_en text,
+  correct boolean
+)
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_staff() then
+    raise exception 'staff only';
+  end if;
+
+  return query
+  select
+    activity_answers.activity_id::text,
+    activity_answers.question_id::text,
+    coalesce(questions.question_text_en, 'Removed question')::text,
+    coalesce(picked.option_text_en, '')::text,
+    coalesce(right_answer.option_text_en, '')::text,
+    activity_answers.correct
+  from public.activity_answers
+  left join public.questions on questions.id = activity_answers.question_id
+  left join public.question_options picked on picked.id = activity_answers.option_id
+  left join lateral (
+    select question_options.option_text_en
+    from public.question_options
+    where question_options.question_id = activity_answers.question_id
+      and question_options.is_correct
+    order by question_options.sort_order
+    limit 1
+  ) right_answer on true
+  where activity_answers.learner_id = p_learner_id::text
+  order by questions.created_at nulls last, activity_answers.question_id;
+end;
+$$;
+
+revoke all on function public.save_activity_answers(text, text, jsonb) from public;
+revoke all on function public.list_learner_answers(uuid) from public;
+grant execute on function public.save_activity_answers(text, text, jsonb) to anon, authenticated;
+grant execute on function public.list_learner_answers(uuid) to authenticated;
+
 select public.refresh_profile_badges(id::text) from public.profiles;

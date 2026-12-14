@@ -3,13 +3,26 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { LoadError, PageHeader } from "@/components/ui";
+import { inputClassName, LoadError, PageHeader } from "@/components/ui";
 import { accountStatus, formatWhen, loadLearners, type Learner } from "@/lib/learners";
 
 export default function UsersPage() {
   const [rows, setRows] = useState<Learner[]>([]);
+  const [query, setQuery] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const needle = query.trim().toLowerCase();
+  const visible = needle
+    ? rows.filter((learner) => {
+        const name = learner.display_name || "";
+        const email = learner.email || "";
+        return (
+          name.toLowerCase().includes(needle) ||
+          email.toLowerCase().includes(needle) ||
+          accountStatus(learner).toLowerCase().includes(needle)
+        );
+      })
+    : rows;
 
   useEffect(() => {
     let active = true;
@@ -35,15 +48,30 @@ export default function UsersPage() {
       />
       <LoadError message={error} />
 
+      <label className="mb-4 block">
+        <span className="sr-only">Search users</span>
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search by name or email"
+          className={inputClassName}
+        />
+      </label>
+
       {!loaded ? <p className="text-muted">Loading users…</p> : null}
       {loaded && !error && rows.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-line px-4 py-8 text-sm text-muted">
           No accounts yet.
         </p>
       ) : null}
-      {loaded && rows.length > 0 ? (
+      {loaded && rows.length > 0 && visible.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-line px-4 py-8 text-sm text-muted">
+          No accounts match that search.
+        </p>
+      ) : null}
+      {loaded && visible.length > 0 ? (
         <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
-          {rows.map((learner) => {
+          {visible.map((learner) => {
             const name = learner.display_name || learner.email || "Account";
             return (
               <li key={learner.id}>

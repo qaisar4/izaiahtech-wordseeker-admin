@@ -29,6 +29,15 @@ export type LearnerPurchase = {
   purchased_at: string;
 };
 
+export type LearnerAnswer = {
+  activity_id: string;
+  question_id: string;
+  prompt_en: string;
+  chosen_en: string;
+  correct_en: string;
+  correct: boolean;
+};
+
 type RpcError = { message: string; code?: string } | null;
 
 export function learnerError(error: RpcError, missing: string) {
@@ -68,20 +77,23 @@ export async function loadLearners() {
 
 export async function loadLearnerDetail(id: string) {
   const supabase = createClient();
-  const [accounts, results, purchases] = await Promise.all([
+  const [accounts, results, purchases, answers] = await Promise.all([
     supabase.rpc("list_learners"),
     supabase.rpc("list_learner_results", { p_learner_id: id }),
     supabase.rpc("list_learner_purchases", { p_learner_id: id }),
+    supabase.rpc("list_learner_answers", { p_learner_id: id }),
   ]);
   const error =
     learnerError(accounts.error, "list_learners") ??
     learnerError(results.error, "list_learner_results") ??
-    learnerError(purchases.error, "list_learner_purchases");
+    learnerError(purchases.error, "list_learner_purchases") ??
+    learnerError(answers.error, "list_learner_answers");
   const learner = ((accounts.data ?? []) as Learner[]).find((item) => item.id === id) ?? null;
   return {
     learner,
     results: (results.data ?? []) as LearnerResult[],
     purchases: (purchases.data ?? []) as LearnerPurchase[],
+    answers: (answers.data ?? []) as LearnerAnswer[],
     error,
   };
 }

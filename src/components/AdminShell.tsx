@@ -9,6 +9,7 @@ import { roleLabel, type StaffRole } from "@/lib/staff";
 
 const links = [
   { href: "/", label: "Overview" },
+  { href: "/users", label: "Users" },
   { href: "/bible", label: "Bible" },
   { href: "/prayers", label: "Prayers" },
   { href: "/facts", label: "Did you know?" },
@@ -16,7 +17,6 @@ const links = [
   { href: "/activities", label: "Activities" },
   { href: "/challenges", label: "Reflect" },
   { href: "/results", label: "Results" },
-  { href: "/users", label: "Users" },
 ];
 
 function isCurrent(pathname: string, href: string) {

@@ -10,6 +10,7 @@ import {
   formatWhen,
   loadLearnerDetail,
   type Learner,
+  type LearnerAnswer,
   type LearnerPurchase,
   type LearnerResult,
 } from "@/lib/learners";
@@ -35,6 +36,7 @@ export default function UserPage() {
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const [learner, setLearner] = useState<Learner | null>(null);
   const [results, setResults] = useState<LearnerResult[]>([]);
+  const [answers, setAnswers] = useState<LearnerAnswer[]>([]);
   const [purchases, setPurchases] = useState<LearnerPurchase[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,6 +49,7 @@ export default function UserPage() {
       }
       setLearner(result.learner);
       setResults(result.results);
+      setAnswers(result.answers);
       setPurchases(result.purchases);
       setError(result.error);
       setLoaded(true);
@@ -109,8 +112,8 @@ export default function UserPage() {
         </dl>
       </section>
 
-      <ResultList title="Activities" empty="No activities completed." rows={activities} />
-      <ResultList title="Reflect" empty="No reflections completed." rows={reflects} />
+      <ResultList title="Activities" empty="No activities completed." rows={activities} answers={answers} />
+      <ResultList title="Reflect" empty="No reflections completed." rows={reflects} answers={answers} />
 
       <section className="mt-8">
         <h2 className="font-serif text-2xl text-ink">Purchases</h2>
@@ -133,30 +136,79 @@ export default function UserPage() {
   );
 }
 
-function ResultList({ title, empty, rows }: { title: string; empty: string; rows: LearnerResult[] }) {
+function ResultList({
+  title,
+  empty,
+  rows,
+  answers,
+}: {
+  title: string;
+  empty: string;
+  rows: LearnerResult[];
+  answers: LearnerAnswer[];
+}) {
+  const [openId, setOpenId] = useState<string | null>(null);
+
   return (
     <section className="mt-8">
       <h2 className="font-serif text-2xl text-ink">{title}</h2>
       {rows.length === 0 ? (
         <p className="mt-4 rounded-2xl border border-dashed border-line px-4 py-8 text-sm text-muted">{empty}</p>
       ) : (
-        <ul className="mt-4 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
-          {rows.map((row) => (
-            <li key={row.activity_id} className="px-4 py-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <span className="text-xs font-semibold tracking-wide text-gold uppercase">
-                    {typeLabel(row.activity_type)}
-                  </span>
-                  <span className="mt-1 block font-semibold text-ink">{row.title_en}</span>
-                </div>
-                <span className="text-sm font-semibold text-ink">{row.badges} badges</span>
-              </div>
-              <p className="mt-2 text-sm text-muted">
-                Score {row.score}% · {row.correct_answers}/{row.total_questions} correct · {formatWhen(row.completed_at)}
-              </p>
-            </li>
-          ))}
+        <ul className="mt-4 space-y-4">
+          {rows.map((row) => {
+            const open = openId === row.activity_id;
+            const questions = answers.filter((answer) => answer.activity_id === row.activity_id);
+            return (
+              <li key={row.activity_id} className="overflow-hidden rounded-2xl border border-line bg-white">
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  onClick={() => setOpenId(open ? null : row.activity_id)}
+                  className="w-full px-4 py-4 text-left hover:bg-paper"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <span className="text-xs font-semibold tracking-wide text-gold uppercase">
+                        {typeLabel(row.activity_type)}
+                      </span>
+                      <span className="mt-1 block font-semibold text-ink">{row.title_en}</span>
+                    </div>
+                    <span className="text-sm font-semibold text-ink">{row.badges} badges</span>
+                  </div>
+                  <p className="mt-2 text-sm text-muted">
+                    Score {row.score}% · {row.correct_answers}/{row.total_questions} correct · {formatWhen(row.completed_at)}
+                  </p>
+                </button>
+                {open ? (
+                  questions.length === 0 ? (
+                    <p className="border-t border-line px-4 py-3 text-sm text-muted">
+                      Question answers were not saved for this completion.
+                    </p>
+                  ) : (
+                    <ol className="divide-y divide-line border-t border-line">
+                      {questions.map((question, index) => (
+                        <li key={question.question_id} className="px-4 py-3">
+                          <p className="text-sm font-semibold text-ink">
+                            {index + 1}. {question.prompt_en}
+                          </p>
+                          <p className={`mt-1 text-sm font-semibold ${question.correct ? "text-ink" : "text-[#7a3e2e]"}`}>
+                            {question.correct ? "Correct" : "Incorrect"}
+                          </p>
+                          {question.chosen_en ? (
+                            <p className="mt-1 text-sm text-muted">Chose: {question.chosen_en}</p>
+                          ) : null}
+                          {!question.correct && question.correct_en ? (
+                            <p className="mt-1 text-sm text-muted">Correct answer: {question.correct_en}</p>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ol>
+                  )
+                ) : null}
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>
