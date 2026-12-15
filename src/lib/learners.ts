@@ -11,6 +11,8 @@ export type Learner = {
   activities_completed: number;
   reflects_completed: number;
   purchases: number;
+  deleted_at?: string | null;
+  faith_responses?: string[] | null;
 };
 
 export type LearnerResult = {
@@ -22,6 +24,7 @@ export type LearnerResult = {
   total_questions: number;
   badges: number;
   completed_at: string;
+  deleted_at?: string | null;
 };
 
 export type LearnerPurchase = {
@@ -54,8 +57,26 @@ export function learnerError(error: RpcError, missing: string) {
   return error.message;
 }
 
-export function accountStatus(learner: Pick<Learner, "onboarded_at">) {
+const faithChoiceLabels: Record<string, string> = {
+  believe_god: "Believes in God",
+  believe_jesus: "Believes Jesus is the Son of God",
+  christian: "Considers themselves a Christian",
+  exploring: "Exploring Christianity",
+  not_believer: "Does not consider themselves a believer",
+};
+
+export function accountStatus(learner: Pick<Learner, "onboarded_at" | "deleted_at">) {
+  if (learner.deleted_at) {
+    return "Deleted";
+  }
   return learner.onboarded_at ? "Onboarded" : "Signed up";
+}
+
+export function faithAnswerLabels(responses: string[] | null | undefined) {
+  if (responses == null) {
+    return null;
+  }
+  return responses.map((item) => faithChoiceLabels[item] ?? item);
 }
 
 export function formatWhen(value: string | null) {

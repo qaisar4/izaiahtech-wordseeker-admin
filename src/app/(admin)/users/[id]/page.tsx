@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { LoadError, PageHeader } from "@/components/ui";
 import {
   accountStatus,
+  faithAnswerLabels,
   formatWhen,
   loadLearnerDetail,
   type Learner,
@@ -78,6 +79,7 @@ export default function UserPage() {
   const activities = results.filter((item) => item.activity_type !== "scripture_challenge");
   const reflects = results.filter((item) => item.activity_type === "scripture_challenge");
   const name = learner.display_name || learner.email || "Account";
+  const faithAnswers = faithAnswerLabels(learner.faith_responses);
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -109,7 +111,25 @@ export default function UserPage() {
           <Detail label="Status" value={accountStatus(learner)} />
           <Detail label="Signed up" value={formatWhen(learner.created_at)} />
           <Detail label="Onboarded" value={formatWhen(learner.onboarded_at)} />
+          <Detail label="Deleted" value={formatWhen(learner.deleted_at ?? null)} />
         </dl>
+      </section>
+
+      <section className="mt-8 rounded-2xl border border-line bg-white px-5 py-4">
+        <h2 className="font-serif text-2xl text-ink">Faith</h2>
+        {faithAnswers == null ? (
+          <p className="mt-4 text-sm text-muted">Not answered. They skipped onboarding or left this step.</p>
+        ) : faithAnswers.length === 0 ? (
+          <p className="mt-4 text-sm text-muted">Left blank.</p>
+        ) : (
+          <ul className="mt-4 space-y-2">
+            {faithAnswers.map((answer) => (
+              <li key={answer} className="text-sm text-ink">
+                {answer}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <ResultList title="Activities" empty="No activities completed." rows={activities} answers={answers} />
@@ -178,6 +198,7 @@ function ResultList({
                   </div>
                   <p className="mt-2 text-sm text-muted">
                     Score {row.score}% · {row.correct_answers}/{row.total_questions} correct · {formatWhen(row.completed_at)}
+                    {row.deleted_at ? " · Hidden after account delete" : ""}
                   </p>
                 </button>
                 {open ? (
